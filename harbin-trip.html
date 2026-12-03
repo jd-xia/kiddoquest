@@ -1,0 +1,1139 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>哈尔滨冰雪奇缘 · 8天家庭之旅</title>
+<style>
+:root{
+  --night:#0b1630; --night2:#12224a; --ice:#8fe3ff; --ice2:#d9f6ff; --snow:#ffffff;
+  --red:#ff5d6c; --gold:#ffd166; --green:#5ee6a8; --ink:#e8f3ff; --muted:#9db4d6;
+  --card:rgba(255,255,255,.08); --line:rgba(255,255,255,.16);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden;background:var(--night);color:var(--ink);
+  font-family:"PingFang SC","Microsoft YaHei","Noto Sans SC","Hiragino Sans GB",system-ui,sans-serif}
+button{font-family:inherit;cursor:pointer}
+a{color:var(--ice)}
+
+/* ---------- snow ---------- */
+#snow{position:fixed;inset:0;pointer-events:none;z-index:50}
+
+/* ---------- deck ---------- */
+.deck{position:fixed;inset:0}
+.slide{position:absolute;inset:0;display:flex;flex-direction:column;padding:56px 64px 88px;
+  opacity:0;visibility:hidden;transform:translateX(40px);transition:opacity .5s,transform .5s,visibility .5s;
+  overflow-y:auto;overflow-x:hidden}
+.slide.active{opacity:1;visibility:visible;transform:none}
+.slide.prev{transform:translateX(-40px)}
+.bg{position:absolute;inset:0;z-index:-1;background-size:cover;background-position:center;
+  transition:background-image .6s}
+.bg::after{content:"";position:absolute;inset:0;
+  background:linear-gradient(180deg,rgba(11,22,48,.55) 0%,rgba(11,22,48,.78) 55%,rgba(11,22,48,.96) 100%)}
+.slide-inner{position:relative;max-width:1240px;width:100%;margin:0 auto;flex:1;display:flex;flex-direction:column}
+
+/* ---------- typography ---------- */
+.kicker{display:inline-flex;gap:10px;align-items:center;font-weight:700;letter-spacing:.12em;
+  color:var(--night);background:var(--ice);padding:6px 14px;border-radius:999px;font-size:14px;width:max-content}
+.kicker.gold{background:var(--gold)}
+h1{font-size:clamp(40px,6.4vw,86px);line-height:1.05;font-weight:900;letter-spacing:.02em;
+  text-shadow:0 6px 30px rgba(0,0,0,.4)}
+h2{font-size:clamp(30px,4vw,52px);font-weight:900;margin:14px 0 6px;line-height:1.15}
+h3{font-size:20px;font-weight:800;margin-bottom:6px}
+.sub{color:var(--ice2);font-size:clamp(16px,1.6vw,21px);opacity:.92}
+.muted{color:var(--muted)}
+.small{font-size:13px}
+
+/* ---------- cover ---------- */
+.cover{justify-content:center;text-align:center;align-items:center}
+.cover .slide-inner{align-items:center;justify-content:center;gap:22px}
+.cover h1 span{display:block;font-size:.42em;letter-spacing:.3em;color:var(--ice);margin-top:12px;font-weight:700}
+.chips{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}
+.chip{background:var(--card);border:1px solid var(--line);padding:10px 18px;border-radius:14px;font-size:17px;
+  backdrop-filter:blur(6px)}
+.startbtn{margin-top:10px;font-size:20px;font-weight:800;padding:14px 34px;border-radius:999px;border:0;
+  background:linear-gradient(90deg,var(--ice),#b9a8ff);color:var(--night);box-shadow:0 10px 30px rgba(143,227,255,.35);
+  animation:pulse 2s infinite}
+@keyframes pulse{50%{transform:scale(1.05)}}
+
+/* ---------- overview ---------- */
+.overview{display:grid;grid-template-columns:1.05fr 1fr;gap:28px;margin-top:18px;flex:1}
+.map{background:linear-gradient(160deg,rgba(143,227,255,.10),rgba(185,168,255,.08));border:1px solid var(--line);
+  border-radius:24px;padding:12px;position:relative}
+.map svg{width:100%;height:100%;max-height:64vh;min-height:320px;display:block}
+.timeline{display:flex;flex-direction:column;gap:6px}
+.tl b{margin-right:6px}
+.tl{display:grid;grid-template-columns:118px 1fr;gap:12px;align-items:center;background:var(--card);
+  border:1px solid var(--line);border-radius:14px;padding:6px 14px;cursor:pointer;transition:.2s}
+.tl:hover{background:rgba(143,227,255,.18);transform:translateX(6px)}
+.tl b{color:var(--ice);font-size:15px}
+.tl .d{font-size:12px;color:var(--muted)}
+.tl .t{font-size:15.5px}
+.thermo{display:flex;gap:14px;margin-top:6px}
+.tcard{flex:1;border-radius:14px;padding:12px 14px;border:1px solid var(--line);background:var(--card)}
+.tcard .big{font-size:26px;font-weight:900}
+
+/* ---------- day slide ---------- */
+.dayhead{display:flex;justify-content:space-between;align-items:flex-end;gap:20px;flex-wrap:wrap}
+.daynum{font-size:clamp(60px,8vw,110px);font-weight:900;line-height:.85;
+  background:linear-gradient(180deg,#fff,var(--ice));-webkit-background-clip:text;background-clip:text;color:transparent;opacity:.9}
+.daygrid{display:grid;grid-template-columns:1.1fr 1fr;gap:26px;margin-top:22px;flex:1}
+.spots{display:flex;flex-direction:column;gap:12px}
+.spot{display:flex;gap:14px;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px 16px;
+  backdrop-filter:blur(8px);transition:.25s}
+.spot:hover{border-color:var(--ice);transform:translateY(-2px)}
+.spot .ic{font-size:34px;line-height:1;flex:0 0 auto}
+.spot p{font-size:15px;line-height:1.6;color:#d6e6fb}
+.fact{margin-top:6px;font-size:13.5px;color:var(--gold)}
+.tips{display:flex;flex-direction:column;gap:6px;background:rgba(255,209,102,.1);border:1px dashed rgba(255,209,102,.5);
+  border-radius:16px;padding:12px 16px;font-size:14.5px;line-height:1.55}
+.media{display:flex;flex-direction:column;gap:12px}
+.gallery{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.gallery .ph{aspect-ratio:4/3;border-radius:12px;background:rgba(255,255,255,.06) center/cover no-repeat;cursor:zoom-in;
+  border:1px solid var(--line);position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center;font-size:34px}
+.gallery .ph:hover{outline:2px solid var(--ice)}
+.gallery .ph.loading::after{content:"";position:absolute;inset:0;
+  background:linear-gradient(90deg,transparent,rgba(255,255,255,.12),transparent);animation:shimmer 1.2s infinite}
+@keyframes shimmer{from{transform:translateX(-100%)}to{transform:translateX(100%)}}
+.credit{font-size:11.5px;color:var(--muted)}
+.video{position:relative;aspect-ratio:16/9;border-radius:16px;overflow:hidden;background:#000 center/cover no-repeat;
+  border:1px solid var(--line);cursor:pointer}
+.video iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.video .play{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;
+  background:linear-gradient(180deg,rgba(0,0,0,.05),rgba(0,0,0,.6))}
+.video .play i{width:74px;height:74px;border-radius:50%;background:rgba(255,93,108,.95);display:flex;align-items:center;justify-content:center;
+  font-style:normal;font-size:30px;padding-left:6px;box-shadow:0 8px 30px rgba(0,0,0,.5);transition:.2s}
+.video:hover .play i{transform:scale(1.12)}
+.video .play span{font-weight:700;text-shadow:0 2px 8px #000;padding:0 16px;text-align:center}
+.vtabs{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.vtab{background:var(--card);border:1px solid var(--line);color:var(--ink);padding:6px 12px;border-radius:999px;font-size:13px}
+.vtab.on{background:var(--ice);color:var(--night);font-weight:700}
+.ytlink{font-size:13px;margin-left:auto}
+
+/* flight */
+.flight{display:flex;align-items:center;gap:20px;background:var(--card);border:1px solid var(--line);border-radius:22px;padding:22px 26px;margin-top:14px}
+.flight .city{text-align:center;min-width:150px}
+.flight .city .code{font-size:44px;font-weight:900;color:var(--ice)}
+.flight .path{flex:1;position:relative;height:4px;background:repeating-linear-gradient(90deg,var(--ice) 0 10px,transparent 10px 18px);border-radius:2px}
+.flight .plane{position:absolute;top:-22px;font-size:36px;animation:fly 4s ease-in-out infinite}
+@keyframes fly{0%{left:0}100%{left:calc(100% - 36px)}}
+
+/* ---------- games ---------- */
+.game{flex:1;display:flex;flex-direction:column;gap:16px;margin-top:14px}
+.board{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:18px}
+.items{display:flex;flex-wrap:wrap;gap:12px;justify-content:center}
+.item{width:112px;height:112px;border-radius:20px;border:2px solid var(--line);background:rgba(255,255,255,.06);color:var(--ink);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;font-size:15px;transition:.2s}
+.item em{font-style:normal;font-size:44px}
+.item:hover{transform:translateY(-4px);border-color:var(--ice)}
+.item.packed{opacity:.25;pointer-events:none;transform:scale(.9)}
+.shake{animation:shake .45s}
+@keyframes shake{20%,60%{transform:translateX(-9px)}40%,80%{transform:translateX(9px)}}
+.suitcase{display:flex;align-items:center;gap:16px;min-height:96px;border-radius:22px;padding:14px 18px;
+  background:linear-gradient(90deg,#7a4b2a,#a0673d);border:4px solid #5a361d;box-shadow:inset 0 -8px 0 rgba(0,0,0,.2)}
+.suitcase .lbl{font-size:40px}
+.suitcase .in{display:flex;flex-wrap:wrap;gap:6px;font-size:34px;flex:1}
+.suitcase .in span{animation:pop .35s}
+@keyframes pop{from{transform:scale(0)}70%{transform:scale(1.3)}}
+.msg{min-height:30px;text-align:center;font-size:18px;font-weight:700}
+.msg.ok{color:var(--green)}.msg.bad{color:var(--red)}
+.btn{background:var(--ice);color:var(--night);border:0;font-weight:800;padding:10px 20px;border-radius:999px;font-size:15px}
+.btn.ghost{background:transparent;color:var(--ice);border:1px solid var(--ice)}
+.score{font-size:18px;font-weight:800;color:var(--gold)}
+
+.order-slots{display:grid;grid-template-columns:repeat(8,1fr);gap:8px}
+.oslot{aspect-ratio:1/1.15;border-radius:14px;border:2px dashed var(--line);display:flex;flex-direction:column;align-items:center;justify-content:center;
+  font-size:12px;color:var(--muted);text-align:center;padding:4px}
+.oslot.filled{border-style:solid;border-color:var(--green);background:rgba(94,230,168,.12);color:var(--ink);animation:pop .35s}
+.oslot em{font-style:normal;font-size:34px}
+.ocards{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+.ocard{width:140px;padding:12px 8px;border-radius:16px;border:2px solid var(--line);background:rgba(255,255,255,.07);color:var(--ink);
+  display:flex;flex-direction:column;align-items:center;gap:4px;font-size:14px;transition:.2s}
+.ocard em{font-style:normal;font-size:38px}
+.ocard:hover{border-color:var(--gold);transform:translateY(-3px)}
+.ocard.used{visibility:hidden}
+
+.quiz{max-width:820px;margin:0 auto;width:100%}
+.qtop{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.qbar{height:8px;background:rgba(255,255,255,.1);border-radius:4px;overflow:hidden;margin-bottom:18px}
+.qbar i{display:block;height:100%;background:linear-gradient(90deg,var(--ice),var(--gold));transition:width .4s}
+.qq{font-size:clamp(22px,2.6vw,30px);font-weight:800;margin-bottom:18px;line-height:1.35}
+.qq em{font-style:normal;font-size:1.4em;margin-right:8px}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.opt{text-align:left;font-size:18px;padding:16px 18px;border-radius:16px;border:2px solid var(--line);background:rgba(255,255,255,.07);color:var(--ink);transition:.2s}
+.opt:hover:not(:disabled){border-color:var(--ice);transform:translateY(-2px)}
+.opt.right{background:rgba(94,230,168,.2);border-color:var(--green)}
+.opt.wrong{background:rgba(255,93,108,.2);border-color:var(--red)}
+.explain{margin-top:16px;padding:14px 16px;border-radius:14px;background:rgba(143,227,255,.1);border-left:4px solid var(--ice);font-size:16px;line-height:1.6;display:none}
+.result{text-align:center;padding:30px}
+.result .stars{font-size:60px;letter-spacing:8px;margin:14px 0}
+
+/* ending */
+.countdown{display:flex;gap:16px;justify-content:center;margin-top:10px}
+.cd{min-width:110px;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px}
+.cd b{display:block;font-size:52px;font-weight:900;color:var(--ice);font-variant-numeric:tabular-nums}
+
+/* ---------- chrome ---------- */
+.nav{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:10px;z-index:60;
+  background:rgba(11,22,48,.7);backdrop-filter:blur(10px);border:1px solid var(--line);padding:8px 12px;border-radius:999px}
+.nav button.arrow{width:40px;height:40px;border-radius:50%;border:0;background:rgba(255,255,255,.12);color:#fff;font-size:18px}
+.nav button.arrow:hover{background:var(--ice);color:var(--night)}
+.dots{display:flex;gap:6px}
+.dots button{width:9px;height:9px;border-radius:50%;border:0;background:rgba(255,255,255,.3);padding:0;transition:.25s}
+.dots button.on{width:26px;border-radius:5px;background:var(--ice)}
+.counter{font-size:13px;color:var(--muted);min-width:46px;text-align:center}
+.tool{position:fixed;top:14px;right:16px;z-index:60;display:flex;gap:8px}
+.tool button{background:rgba(11,22,48,.6);border:1px solid var(--line);color:var(--ink);border-radius:999px;padding:7px 12px;font-size:13px;backdrop-filter:blur(8px)}
+.progress{position:fixed;top:0;left:0;height:3px;background:linear-gradient(90deg,var(--ice),var(--gold));z-index:61;transition:width .4s}
+
+.lightbox{position:fixed;inset:0;background:rgba(0,0,0,.9);z-index:100;display:none;align-items:center;justify-content:center;flex-direction:column;gap:10px;padding:30px}
+.lightbox.on{display:flex}
+.lightbox img{max-width:94vw;max-height:84vh;border-radius:12px;box-shadow:0 20px 60px #000}
+.lightbox .cap{font-size:13px;color:var(--muted)}
+
+/* ---------- 游戏乐园 & 徽章 ---------- */
+.hub{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:14px;margin-top:18px}
+.hcard{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:6px;text-align:left;padding:16px 18px;
+  border-radius:20px;border:2px solid var(--line);background:var(--card);color:var(--ink);transition:.2s}
+.hcard:hover{transform:translateY(-4px);border-color:var(--gold);background:rgba(255,209,102,.12)}
+.hcard em{font-style:normal;font-size:44px;line-height:1}
+.hcard b{font-size:17px}
+.hcard span{font-size:13.5px;color:var(--muted);line-height:1.45}
+.hcard.done{border-color:var(--green);background:rgba(94,230,168,.1)}
+.hcard.done::after{content:"🏅";position:absolute;top:10px;right:12px;font-size:28px}
+.toast{position:fixed;top:64px;left:50%;transform:translate(-50%,-30px);opacity:0;z-index:120;
+  background:linear-gradient(90deg,var(--gold),#ffb36b);color:var(--night);font-weight:900;font-size:18px;
+  padding:12px 24px;border-radius:999px;box-shadow:0 10px 30px rgba(0,0,0,.4);pointer-events:none;white-space:nowrap}
+.toast.on{animation:toast 2.8s}
+@keyframes toast{10%,85%{opacity:1;transform:translate(-50%,0)}100%{opacity:0;transform:translate(-50%,-30px)}}
+#badgeBtn{background:linear-gradient(90deg,rgba(255,209,102,.35),rgba(255,179,107,.35))}
+
+/* 通用画布游戏 */
+.ghud{display:flex;justify-content:space-between;align-items:center;max-width:960px;width:100%;margin:0 auto;font-size:18px}
+.cvwrap{position:relative;max-width:960px;width:100%;margin:0 auto}
+.gcv{display:block;width:100%;height:auto;border-radius:20px;border:2px solid var(--line);touch-action:none;cursor:pointer}
+.cvover{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;
+  background:rgba(11,22,48,.75);border-radius:20px;text-align:center;font-size:18px;padding:16px}
+.cvover h3{font-size:30px}
+.ctrl{display:flex;justify-content:center;align-items:center;gap:16px}
+.ctrl .btn{font-size:18px;padding:12px 26px}
+
+/* 打雪仗 */
+.wgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;max-width:620px;width:100%;margin:0 auto}
+.hole{position:relative;aspect-ratio:1.35/1;border-radius:22px;overflow:hidden;cursor:crosshair;border:2px solid var(--line);
+  background:radial-gradient(ellipse 70% 40% at 50% 100%,#ffffff 0 80%,transparent 82%),linear-gradient(180deg,#1d3d6e,#2b5590)}
+.hole .who{position:absolute;left:0;right:0;bottom:4%;text-align:center;font-size:clamp(44px,7vw,74px);line-height:1;
+  transform:translateY(120%);transition:transform .16s ease-out;user-select:none;pointer-events:none}
+.hole.up .who{transform:translateY(0)}
+.hole .pow{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:56px;opacity:0;pointer-events:none}
+.hole .pow.on{animation:powa .5s}
+@keyframes powa{0%{opacity:1;transform:scale(.4)}100%{opacity:0;transform:scale(1.6)}}
+
+/* 翻牌 */
+.mgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;max-width:600px;width:100%;margin:0 auto}
+.mcard{aspect-ratio:1/1;perspective:600px;border:0;background:none;padding:0}
+.mcard .in{position:relative;width:100%;height:100%;transition:transform .45s;transform-style:preserve-3d}
+.mcard.flip .in{transform:rotateY(180deg)}
+.mcard .f,.mcard .b{position:absolute;inset:0;border-radius:16px;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.mcard .f{background:linear-gradient(135deg,#8fe3ff,#b9a8ff);font-size:34px;color:#fff;border:3px solid rgba(255,255,255,.5)}
+.mcard .b{background:#fff;color:var(--night);transform:rotateY(180deg);font-size:clamp(30px,5vw,50px);border:3px solid var(--ice)}
+.mcard .b small{font-size:12px;font-weight:800}
+.mcard.ok .b{border-color:var(--green);background:#e9fff5}
+
+/* 冰城堡乘法 */
+.castle-wrap{display:grid;grid-template-columns:1fr 1.1fr;gap:28px;align-items:center;flex:1}
+.castle{position:relative;max-width:380px;width:100%;margin:0 auto;padding-top:46px}
+.cgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;padding-bottom:10px;border-bottom:8px solid rgba(217,246,255,.55);border-radius:0 0 6px 6px}
+.cblk{aspect-ratio:1.4/1;border-radius:6px;border:2px dashed rgba(143,227,255,.3);display:flex;align-items:center;justify-content:center;
+  font-weight:900;font-size:16px;color:transparent}
+.cblk.on{border:2px solid #d9f6ff;background:linear-gradient(160deg,rgba(217,246,255,.95),rgba(143,227,255,.6));color:#0b3a5c;
+  box-shadow:inset 0 0 12px #fff;animation:drop .45s}
+@keyframes drop{from{transform:translateY(-140px);opacity:0}}
+.castle .flags{position:absolute;top:0;left:0;right:0;display:flex;justify-content:space-between;font-size:34px;opacity:0;transition:.5s}
+.castle.done .flags{opacity:1}
+.castle.done .cblk.on{animation:rainbow 2s linear infinite}
+@keyframes rainbow{0%{background:#ff9eb5}25%{background:#ffd166}50%{background:#7ff0c0}75%{background:#8fe3ff}100%{background:#c3a8ff}}
+.mathq{font-size:clamp(44px,6vw,72px);font-weight:900;text-align:center;letter-spacing:.04em}
+.mopts{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}
+.mopts .opt{text-align:center;font-size:28px;font-weight:900}
+
+/* 数老虎 */
+.field{position:relative;aspect-ratio:16/7;max-width:680px;width:100%;margin:0 auto;border-radius:20px;overflow:hidden;border:2px solid var(--line);
+  background:linear-gradient(180deg,#bfe3ff 0%,#eaf6ff 30%,#ffffff 31%,#eef6ff 100%)}
+.field span{position:absolute;transform:translate(-50%,-50%);font-size:clamp(28px,4vw,46px);user-select:none;line-height:1}
+.field .cover{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:clamp(20px,2.6vw,30px);font-weight:900;
+  color:var(--night);background:rgba(240,248,255,.97);text-align:center;flex-direction:column;gap:8px;transform:none}
+
+/* 堆雪人 */
+.sm-wrap{display:grid;grid-template-columns:minmax(260px,1fr) 1.2fr;gap:24px;flex:1;align-items:start;margin-top:10px}
+.sm-stage{position:relative;border-radius:22px;overflow:hidden;border:2px solid var(--line);max-width:min(340px,52vh);width:100%;margin:0 auto}
+.sm-stage svg{display:block;width:100%;height:auto}
+.sm-stage .flashw{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none}
+.sm-stage .flashw.on{animation:flashw .6s}
+@keyframes flashw{0%{opacity:1}100%{opacity:0}}
+.sm-opts{display:grid;grid-template-columns:1fr 1fr;gap:12px 18px;align-content:start}
+.sm-opts>.wide{grid-column:1/-1}
+.sm-row b{display:block;margin-bottom:6px;font-size:15px}
+.sm-row .ch{display:flex;flex-wrap:wrap;gap:8px}
+.sm-row .ch button{min-width:52px;height:48px;border-radius:14px;border:2px solid var(--line);background:rgba(255,255,255,.07);color:var(--ink);font-size:22px;padding:0 10px}
+.sm-row .ch button.on{border-color:var(--gold);background:rgba(255,209,102,.22)}
+.sm-row input{font:inherit;font-size:16px;padding:10px 14px;border-radius:12px;border:2px solid var(--line);background:rgba(255,255,255,.08);color:var(--ink);width:100%}
+
+@media (max-width:900px){
+  .castle-wrap,.sm-wrap{grid-template-columns:1fr}
+  .castle{max-width:260px}
+  .mgrid{gap:8px}
+  #tOpts{grid-template-columns:repeat(2,1fr)!important}
+  .slide{padding:40px 18px 90px}
+  .overview,.daygrid{grid-template-columns:1fr}
+  .order-slots{grid-template-columns:repeat(4,1fr)}
+  .opts{grid-template-columns:1fr}
+  .flight{flex-direction:column}.flight .path{width:100%;min-height:4px}
+}
+</style>
+</head>
+<body>
+<canvas id="snow"></canvas>
+<div class="progress" id="progress"></div>
+<div class="tool">
+  <button id="badgeBtn" title="游戏乐园 · 徽章" onclick="go(slideIndex(hubEl))">🏅 0/9</button>
+  <button id="snowBtn" title="开关雪花">❄️ 雪花</button>
+  <button id="fsBtn" title="全屏 (F)">⛶ 全屏</button>
+</div>
+<div class="deck" id="deck"></div>
+<nav class="nav">
+  <button class="arrow" id="prevBtn" aria-label="上一页">‹</button>
+  <div class="dots" id="dots"></div>
+  <span class="counter" id="counter"></span>
+  <button class="arrow" id="nextBtn" aria-label="下一页">›</button>
+</nav>
+<div class="toast" id="toast"></div>
+<div class="lightbox" id="lightbox"><img id="lbImg" alt=""><div class="cap" id="lbCap"></div></div>
+
+<script>
+/* =========================================================
+   数据：行程
+   图片：打开页面时从 Wikimedia Commons 实时搜索加载（需联网）
+   视频：YouTube（点击播放；无法内嵌时可点“在 YouTube 打开”）
+   ========================================================= */
+const DAYS = [
+  { day:1, date:"12月22日 周二", title:"出发！飞往冰城", emoji:"✈️", short:"坐飞机去哈尔滨",
+    flight:{from:"温州",fromCode:"WNZ",fromAp:"龙湾国际机场 T2",dep:"21:30",to:"哈尔滨",toCode:"HRB",toAp:"太平国际机场 T2",arr:"00:50 (+1天)",no:"四川航空 3U6022"},
+    spots:[
+      {ic:"🧥",name:"下飞机先穿羽绒服！",desc:"从温州的十几度，一下子飞到零下二十多度。落地前就在飞机上把羽绒服、帽子、手套准备好。"},
+      {ic:"🌙",name:"深夜抵达",desc:"凌晨 00:50 落地，直接去酒店睡觉，养足精神迎接明天的冰雪世界。"}
+    ],
+    tips:["随身包里放好：羽绒服、帽子、围巾、手套","小朋友可以在飞机上数一数：飞了多少个小时？"],
+    q:["Harbin Taiping International Airport terminal","Sichuan Airlines Airbus","Harbin Zhongyang Street snow"],
+    videos:[]
+  },
+  { day:2, date:"12月23日 周三", title:"哈尔滨市区漫步", emoji:"⛪", short:"教堂 + 中央大街 + 松花江",
+    spots:[
+      {ic:"⛪",name:"圣索菲亚教堂",desc:"绿色的大圆顶像个“洋葱头”，红砖墙配白雪，是哈尔滨最有名的拍照点。",fact:"⭐ 始建于1907年，拜占庭风格，现在是哈尔滨建筑艺术馆。"},
+      {ic:"🧱",name:"中央大街",desc:"一条长长的步行街，两边都是欧式老房子，脚下踩的是一块块“面包石”。在零下二十度吃一根马迭尔冰棍，是哈尔滨人的传统！",fact:"⭐ 面包石是方方正正的石块，竖着插在地上铺成路。"},
+      {ic:"🗼",name:"松花江 · 防洪纪念塔",desc:"中央大街走到尽头就是松花江。冬天江面冻得厚厚的，可以玩冰滑梯、抽冰尕（陀螺）、坐雪地车。",fact:"⭐ 纪念塔纪念的是1957年哈尔滨人民战胜特大洪水。"}
+    ],
+    tips:["晚上教堂亮灯更漂亮，可以白天看一次、晚上再看一次","手机在低温下掉电很快，贴身放、带充电宝"],
+    q:["Saint Sophia Cathedral Harbin","Zhongyang Street Harbin","Flood Control Memorial Tower Harbin","Songhua River Harbin winter"],
+    videos:[{id:"sCxRsV77Ml8",title:"圣索菲亚教堂 & 中央大街 夜景 (4K)"},{id:"KfqX4xpCcMY",title:"中央大街 & 圣索菲亚教堂 白天"}]
+  },
+  { day:3, date:"12月24日 周四", title:"童话雪乡 · 平安夜", emoji:"🏡", short:"去雪乡看雪蘑菇",
+    spots:[
+      {ic:"🚐",name:"9:00 出发，车程 5–6 小时",desc:"一路穿过白茫茫的林海雪原。车上可以玩“我看到了…”的游戏，看谁先发现雪里的小动物。"},
+      {ic:"🍄",name:"雪韵大街 & 雪蘑菇",desc:"屋顶、柴垛、栅栏上的积雪又厚又圆，像一个个大蘑菇、大蛋糕。晚上红灯笼亮起来，像走进童话书。",fact:"⭐ 雪乡一年有大半年都有积雪，积雪最厚的地方能有两米深！"},
+      {ic:"🎉",name:"花车巡游 & 滑雪场",desc:"热闹的东北大秧歌和花车巡游；还可以去滑雪场滑雪圈、坐雪地摩托。"},
+      {ic:"🛏️",name:"住：蓝馨梦银雪阁",desc:"Trip.com 已预订。东北的“火炕”暖乎乎的，一定要试试！"}
+    ],
+    tips:["今天是平安夜 🎄 可以在雪乡许一个圣诞愿望","雪乡夜里非常冷，出门一定要全副武装"],
+    q:["China Snow Town Heilongjiang","Xuexiang snow village","Shuangfeng snow town"],
+    videos:[{id:"b3_DhjybEA8",title:"雪乡的“雪蘑菇”和“雪帘”"},{id:"o3B85yjAqM4",title:"雪乡雾凇美景"},{id:"VKMCHDzSQRs",title:"CGTN：冰雪王国里的童话小镇"}]
+  },
+  { day:4, date:"12月25日 周五", title:"圣诞节 · 前往亚布力", emoji:"🎄", short:"圣诞节去亚布力看雪景",
+    spots:[
+      {ic:"🎅",name:"圣诞快乐！",desc:"上午在雪乡睡个懒觉、再逛一逛，吃完午饭出发去亚布力，车程 1–2 小时。"},
+      {ic:"🖼️",name:"十里画廊",desc:"在雪地里转一转，一路都是像画一样的雪山、树林和雾凇。"},
+      {ic:"⛰️",name:"大秃顶山 / 冰雪画廊",desc:"以看风景为主：站高一点，看整片山被白雪盖住的样子。",fact:"⭐ 亚布力是中国最有名的滑雪胜地之一，举办过亚洲冬季运动会的滑雪比赛。"}
+    ],
+    tips:["山上风大，记得把帽子系紧、围巾遮住脸","戴墨镜：太阳照在雪上会很刺眼"],
+    q:["Yabuli ski resort","Yabuli Heilongjiang snow mountain","rime frost trees Heilongjiang"],
+    videos:[{id:"Q9atDZ2KijE",title:"亚布力：中国冬季运动的摇篮"}]
+  },
+  { day:5, date:"12月26日 周六", title:"驯鹿 · 马拉爬犁 · 滑雪", emoji:"🦌", short:"喂驯鹿、坐马拉爬犁",
+    spots:[
+      {ic:"🦌",name:"驯鹿园",desc:"近距离看驯鹿，还可以喂它们吃东西。驯鹿就是传说中帮圣诞老人拉雪橇的鹿哦！",fact:"⭐ 驯鹿很特别：公鹿和母鹿都会长角。"},
+      {ic:"🐴",name:"马拉爬犁",desc:"“爬犁”就是东北话里的雪橇。坐在上面让马儿拉着在雪地上飞跑，叮叮当当真好玩！"},
+      {ic:"⛷️",name:"滑雪（可选）",desc:"想挑战的话可以上一节滑雪课，从初级道开始。"},
+      {ic:"🚗",name:"16:00 返回哈尔滨",desc:"车程 2–3 小时，晚上回到哈尔滨。"}
+    ],
+    tips:["喂驯鹿时手掌摊平，别让小朋友把手指伸到它嘴边","滑雪要戴头盔，跟着教练学"],
+    q:["reindeer snow","horse sleigh snow China","Yabuli skiing"],
+    videos:[{id:"fl2XIdX7Elw",title:"亚布力滑雪体验"}]
+  },
+  { day:6, date:"12月27日 周日", title:"东北虎林园", emoji:"🐯", short:"坐车看东北虎",
+    spots:[
+      {ic:"🐅",name:"东北虎林园",desc:"坐上加了铁网的观光车，开进老虎的“家”，看几十只大老虎在雪地里散步、打滚。",fact:"⭐ 东北虎又叫西伯利亚虎（阿穆尔虎），是体型最大的猫科动物之一。"},
+      {ic:"🌳",name:"公园散步",desc:"下午在公园里堆雪人、打雪仗，或者去松花江边看冰雕。"}
+    ],
+    tips:["观光车上不能开窗，不能拍打车窗吓老虎","老虎们最怕热、最爱冷——冬天是它们最精神的时候"],
+    q:["Siberian Tiger Park Harbin","Siberian tiger snow","Amur tiger winter"],
+    videos:[{id:"QayQplsB9Pw",title:"新华社：走进哈尔滨东北虎林园"},{id:"foJz6cz3jo0",title:"近距离看东北虎"}]
+  },
+  { day:7, date:"12月28日 周一", title:"冰雪大世界", emoji:"🏰", short:"冰雪大世界看冰城堡",
+    spots:[
+      {ic:"🏰",name:"14:00–19:00 冰雪大世界",desc:"全世界最大的冰雪主题乐园！用冰块搭成的城堡、高塔、超长冰滑梯，还有雪花摩天轮。",fact:"⭐ 盖城堡的冰块都是从冻住的松花江上切下来的。"},
+      {ic:"🌈",name:"下午4点亮灯",desc:"哈尔滨冬天下午4点左右天就黑了。冰雕里的彩灯一亮，整个乐园变成五颜六色的水晶宫。"},
+      {ic:"🚇",name:"交通：地铁2号线或打车",desc:"地铁2号线可直达“冰雪大世界”站。"}
+    ],
+    tips:["冰雪大世界一般在12月中下旬开园，出发前查好开园日期并提前买票","超级冰滑梯要排队，建议一到就先去排","脚最容易冻，穿厚袜子+雪地靴，再贴暖宝宝"],
+    q:["Harbin Ice and Snow World","Harbin ice festival ice castle night","Harbin ice sculpture"],
+    videos:[{id:"7HByqKqQQ5c",title:"第26届冰雪大世界 (4K)"},{id:"0fSr6Ql9N4s",title:"美联社：2026 冰雪大世界航拍"},{id:"kvy-nZVImU4",title:"延时摄影：冰城堡是怎么盖起来的"}]
+  },
+  { day:8, date:"12月29日 周二", title:"再见，哈尔滨！", emoji:"🛫", short:"坐飞机回家",
+    flight:{from:"哈尔滨",fromCode:"HRB",fromAp:"太平国际机场 T2",dep:"09:25",to:"温州",toCode:"WNZ",toAp:"龙湾国际机场 T2",arr:"13:15",no:"四川航空 3U6021"},
+    spots:[
+      {ic:"🧳",name:"早起去机场",desc:"09:25 的航班，建议 7:00 左右出发去机场。"},
+      {ic:"📸",name:"带走回忆",desc:"挑一张这次旅行最喜欢的照片，回家后打印出来贴在墙上！"}
+    ],
+    tips:["回到温州记得把厚衣服脱掉，别热坏了 😄"],
+    q:["Harbin Taiping International Airport terminal","Saint Sophia Cathedral Harbin snow"],
+    videos:[]
+  }
+];
+
+/* ---------- utils ---------- */
+const $ = (s,el=document)=>el.querySelector(s);
+const h = (tag,attrs={},html="")=>{const e=document.createElement(tag);for(const k in attrs){if(k==="class")e.className=attrs[k];else e.setAttribute(k,attrs[k]);}e.innerHTML=html;return e;};
+const shuffle = a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
+const esc = s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+
+/* ---------- 图片：Wikimedia Commons 实时搜索 ---------- */
+const imgCache = {};
+// 过滤掉明显不是这次行程的照片（北京、上海等其他城市）
+const NOT_HARBIN=/beijing|peking|tian.?an.?men|forbidden city|great wall|shanghai|guangzhou|shenzhen|hong kong|北京|天安门|故宫|长城|上海/i;
+async function commonsSearch(query, limit=6){
+  if(imgCache[query]) return imgCache[query];
+  const url = "https://commons.wikimedia.org/w/api.php?action=query&format=json&origin=*"
+    + "&generator=search&gsrnamespace=6&gsrlimit="+limit
+    + "&gsrsearch="+encodeURIComponent(query+" filetype:bitmap")
+    + "&prop=imageinfo&iiprop=url|size&iiurlwidth=1400";
+  try{
+    const r = await fetch(url); const j = await r.json();
+    const pages = Object.values((j.query||{}).pages||{}).sort((a,b)=>(a.index||0)-(b.index||0));
+    const out = pages.map(p=>{const ii=(p.imageinfo||[])[0]||{};return {src:ii.thumburl||ii.url,page:ii.descriptionurl,title:p.title.replace(/^File:/,"").replace(/\.[a-z]+$/i,""),w:ii.width,h:ii.height};})
+      .filter(x=>x.src && /\.(jpe?g|png|webp)/i.test(x.src) && (x.w||1000)>=(x.h||0)*0.9 && !NOT_HARBIN.test(x.title));
+    imgCache[query]=out; return out;
+  }catch(e){ imgCache[query]=[]; return []; }
+}
+async function loadDayImages(d, slideEl){
+  if(slideEl.dataset.loaded) return; slideEl.dataset.loaded="1";
+  const results = await Promise.all(d.q.map(q=>commonsSearch(q,5)));
+  // 轮流从每个关键词取图，保证每个景点都有
+  const pics=[]; const seen=new Set();
+  for(let round=0; round<5 && pics.length<7; round++){
+    for(const list of results){ const p=list[round]; if(p && !seen.has(p.src)){seen.add(p.src);pics.push(p);} }
+  }
+  const bg = slideEl.querySelector(".bg");
+  const cells = slideEl.querySelectorAll(".gallery .ph");
+  if(pics[0]) bg.style.backgroundImage=`url("${pics[0].src}")`;
+  cells.forEach((c,i)=>{
+    const p = pics[i+1] || pics[i];
+    c.classList.remove("loading");
+    if(!p){ c.textContent=d.emoji; return; }
+    c.textContent=""; c.style.backgroundImage=`url("${p.src}")`; c.title=p.title;
+    c.onclick=()=>openLB(p);
+  });
+  const cr = slideEl.querySelector(".credit");
+  if(cr) cr.innerHTML = pics.length ? '📷 图片来自 <a href="https://commons.wikimedia.org" target="_blank" rel="noopener">Wikimedia Commons</a>（点击图片放大，可查看作者与授权）' : '📷 图片需要联网加载（Wikimedia Commons）';
+}
+function openLB(p){ $("#lbImg").src=p.src; $("#lbCap").innerHTML=`${esc(p.title)} · <a href="${p.page}" target="_blank" rel="noopener">查看原图与授权</a>`; $("#lightbox").classList.add("on"); }
+$("#lightbox").onclick=e=>{ if(e.target.tagName!=="A") $("#lightbox").classList.remove("on"); };
+
+/* ---------- 视频 ---------- */
+function videoBlock(videos){
+  if(!videos.length) return "";
+  const v0=videos[0];
+  return `<div class="vtabs">${videos.map((v,i)=>`<button class="vtab ${i?"":"on"}" data-vid="${v.id}" data-title="${esc(v.title)}">🎬 ${esc(v.title)}</button>`).join("")}
+    <a class="ytlink" href="https://www.youtube.com/watch?v=${v0.id}" target="_blank" rel="noopener">在 YouTube 打开 ↗</a></div>
+    <div class="video" data-vid="${v0.id}" style="background-image:url('https://i.ytimg.com/vi/${v0.id}/hqdefault.jpg')">
+      <div class="play"><i>▶</i><span>${esc(v0.title)}</span></div></div>`;
+}
+function wireVideos(slide){
+  const box = slide.querySelector(".video"); if(!box) return;
+  const link = slide.querySelector(".ytlink");
+  const setVid=(id,title)=>{
+    box.dataset.vid=id; box.innerHTML=`<div class="play"><i>▶</i><span>${esc(title)}</span></div>`;
+    box.style.backgroundImage=`url('https://i.ytimg.com/vi/${id}/hqdefault.jpg')`;
+    link.href="https://www.youtube.com/watch?v="+id;
+  };
+  box.addEventListener("click",()=>{
+    if(box.querySelector("iframe")) return;
+    box.innerHTML=`<iframe src="https://www.youtube-nocookie.com/embed/${box.dataset.vid}?autoplay=1&rel=0&playsinline=1" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>`;
+  });
+  slide.querySelectorAll(".vtab").forEach(t=>t.addEventListener("click",()=>{
+    slide.querySelectorAll(".vtab").forEach(x=>x.classList.remove("on")); t.classList.add("on");
+    setVid(t.dataset.vid,t.dataset.title);
+  }));
+}
+function stopVideos(slide){ slide.querySelectorAll(".video iframe").forEach(f=>{const b=f.parentElement; b.innerHTML='<div class="play"><i>▶</i><span>继续观看</span></div>';}); }
+
+/* ---------- 构建幻灯片 ---------- */
+const slides=[];
+function addSlide(html, cls="", onEnter){ const s=h("section",{class:"slide "+cls}); s.innerHTML=html; slides.push({el:s,onEnter}); return s; }
+
+// 1. 封面
+addSlide(`<div class="bg" id="coverBg" style="background:radial-gradient(ellipse at 30% 20%,#2b4b8f 0%,#0b1630 60%)"></div>
+  <div class="slide-inner">
+    <div class="kicker">❄ 2026 冬季家庭旅行</div>
+    <h1>哈尔滨冰雪奇缘<span>HARBIN · SNOW ADVENTURE</span></h1>
+    <div class="chips">
+      <div class="chip">📅 12月22日 – 12月29日</div><div class="chip">🌙 8天7晚</div>
+      <div class="chip">🏙️ 哈尔滨 · 🏡 雪乡 · ⛷️ 亚布力</div>
+    </div>
+    <p class="sub">教堂、雪蘑菇、驯鹿、东北虎、冰城堡……准备好了吗？</p>
+    <div style="display:flex;gap:14px;flex-wrap:wrap;justify-content:center;align-items:center"><button class="startbtn" onclick="go(1)">出发！ →</button><button class="btn ghost" style="font-size:18px;padding:12px 24px" onclick="go(slideIndex(hubEl))">🎮 直接玩游戏</button></div>
+    <p class="muted small">⌨️ 用 ← → 键或下方按钮翻页 · 按 F 全屏</p>
+  </div>`,"cover",async(el)=>{
+    if(el.dataset.loaded) return; el.dataset.loaded=1;
+    const r=await commonsSearch("Harbin Ice and Snow World night",4);
+    if(r[0]) el.querySelector(".bg").style.background=`url("${r[0].src}") center/cover`;
+  });
+
+// 2. 总览
+const pts={WNZ:[330,560],HRB:[250,150],YBL:[390,205],XX:[470,265]};
+addSlide(`<div class="bg" style="background:linear-gradient(160deg,#0b1630,#1a2e63)"></div>
+  <div class="slide-inner">
+    <div class="kicker">🗺️ 行程总览</div>
+    <h2>8 天的冰雪路线</h2>
+    <div class="overview">
+      <div class="map">
+        <svg viewBox="0 0 600 620" aria-label="路线示意图">
+          <defs><linearGradient id="rt" x1="0" x2="1"><stop offset="0" stop-color="#8fe3ff"/><stop offset="1" stop-color="#ffd166"/></linearGradient></defs>
+          <text x="20" y="34" fill="#9db4d6" font-size="16">路线示意图（非实际比例）</text>
+          <path d="M330 560 Q 180 360 250 150" stroke="#8fe3ff" stroke-width="3" fill="none" stroke-dasharray="8 8"><animate attributeName="stroke-dashoffset" from="160" to="0" dur="3s" repeatCount="indefinite"/></path>
+          <text x="150" y="380" fill="#8fe3ff" font-size="16">✈️ 3U6022 / 3U6021</text>
+          <path d="M250 150 Q 400 160 470 265" stroke="url(#rt)" stroke-width="5" fill="none"/>
+          <path d="M470 265 L 390 205" stroke="#ffd166" stroke-width="5" fill="none"/>
+          <path d="M390 205 Q 320 200 250 150" stroke="#5ee6a8" stroke-width="5" fill="none" stroke-dasharray="2 10" stroke-linecap="round"/>
+          <text x="360" y="130" fill="#d9f6ff" font-size="14">Day3 · 🚐 5–6h</text>
+          <text x="440" y="225" fill="#ffd166" font-size="14">Day4 · 1–2h</text>
+          <text x="245" y="215" fill="#5ee6a8" font-size="14">Day5 · 2–3h</text>
+          ${[["WNZ","温州","🏠"],["HRB","哈尔滨","⛪"],["YBL","亚布力","⛷️"],["XX","雪乡","🏡"]].map(([k,n,e])=>`
+            <g><circle cx="${pts[k][0]}" cy="${pts[k][1]}" r="26" fill="#0b1630" stroke="#8fe3ff" stroke-width="3"/>
+            <text x="${pts[k][0]}" y="${pts[k][1]+8}" font-size="24" text-anchor="middle">${e}</text>
+            <text x="${pts[k][0]}" y="${pts[k][1]+52}" font-size="19" font-weight="800" fill="#fff" text-anchor="middle">${n}</text></g>`).join("")}
+        </svg>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:12px">
+        <div class="timeline">
+          ${DAYS.map((d,i)=>`<div class="tl" onclick="go(${i+2})"><div><b>DAY ${d.day}</b><span class="d">${d.date.split(" ")[0]}</span></div><div class="t">${d.emoji} ${d.short}</div></div>`).join("")}
+        </div>
+        <div class="thermo">
+          <div class="tcard"><div class="muted small">🏠 温州 · 12月下旬（大约）</div><div class="big" style="color:#ffd166">5 ~ 13°C</div></div>
+          <div class="tcard"><div class="muted small">❄️ 哈尔滨 · 12月下旬（大约）</div><div class="big" style="color:#8fe3ff">-15 ~ -28°C</div></div>
+        </div>
+        <p class="muted small">相差三四十度！比冰箱的冷冻室还冷 🥶</p>
+      </div>
+    </div>
+  </div>`);
+
+// 3. 每天一页
+DAYS.forEach(d=>{
+  const flightHTML = d.flight ? `<div class="flight">
+      <div class="city"><div class="code">${d.flight.fromCode}</div><b>${d.flight.from}</b><div class="muted small">${d.flight.fromAp}</div><div style="font-size:24px;font-weight:900;margin-top:4px">${d.flight.dep}</div></div>
+      <div class="path"><span class="plane">✈️</span></div>
+      <div class="city"><div class="code">${d.flight.toCode}</div><b>${d.flight.to}</b><div class="muted small">${d.flight.toAp}</div><div style="font-size:24px;font-weight:900;margin-top:4px">${d.flight.arr}</div></div>
+    </div><p class="muted small" style="margin-top:8px">🛩️ ${d.flight.no}</p>` : "";
+  const el = addSlide(`<div class="bg"></div>
+    <div class="slide-inner">
+      <div class="dayhead">
+        <div><div class="kicker">${d.emoji} ${d.date}</div><h2>${d.title}</h2></div>
+        <div class="daynum">DAY ${d.day}</div>
+      </div>
+      ${flightHTML}
+      <div class="daygrid">
+        <div class="spots">
+          ${d.spots.map(s=>`<div class="spot"><div class="ic">${s.ic}</div><div><h3>${s.name}</h3><p>${s.desc}</p>${s.fact?`<div class="fact">${s.fact}</div>`:""}</div></div>`).join("")}
+          <div class="tips"><b>💡 小贴士</b>${d.tips.map(t=>`<div>• ${t}</div>`).join("")}</div>
+        </div>
+        <div class="media">
+          ${videoBlock(d.videos)}
+          <div class="gallery">${Array.from({length:d.videos.length?3:6}).map(()=>`<div class="ph loading"></div>`).join("")}</div>
+          <div class="credit">📷 正在从 Wikimedia Commons 加载风景照片…</div>
+        </div>
+      </div>
+    </div>`,"day",(el)=>loadDayImages(d,el));
+  wireVideos(el);
+});
+
+// 3.5 游戏乐园 + 徽章系统
+const GAMES=[];
+let BADGES={}; try{ BADGES=JSON.parse(localStorage.getItem("harbinBadges")||"{}")||{}; }catch(e){}
+function slideIndex(el){ return slides.findIndex(s=>s.el===el); }
+function regGame(key,e,n,d,el){ GAMES.push({key,e,n,d,el}); el.classList.add("gameslide"); }
+function award(key){
+  const g=GAMES.find(x=>x.key===key); if(!g) return;
+  const first=!BADGES[key]; BADGES[key]=1;
+  try{ localStorage.setItem("harbinBadges",JSON.stringify(BADGES)); }catch(e){}
+  updBadges(); if(first) toast(`🏅 获得徽章：${g.e} ${g.n}`);
+}
+function updBadges(){
+  const n=GAMES.filter(g=>BADGES[g.key]).length, b=$("#badgeBtn");
+  if(b) b.textContent=`🏅 ${n}/${GAMES.length}`; renderHub();
+}
+function toast(t){ const el=$("#toast"); if(!el) return; el.textContent=t; el.classList.remove("on"); void el.offsetWidth; el.classList.add("on"); }
+const hubEl = addSlide(`<div class="bg" style="background:radial-gradient(ellipse at 50% 0%,#3a2f7a,#0b1630 70%)"></div>
+  <div class="slide-inner">
+    <div class="kicker gold">🎪 冰雪游戏乐园</div>
+    <h2>9 个小游戏，集齐 9 枚徽章！</h2>
+    <p class="sub">点一个开始玩。每个游戏过关就能拿到一枚 🏅 徽章，右上角随时可以回到这里。</p>
+    <div class="hub" id="hub"></div>
+    <p class="muted small" id="hubNote" style="margin-top:14px"></p>
+  </div>`,"",()=>renderHub());
+function renderHub(){
+  const box=$("#hub",hubEl); if(!box) return;
+  box.innerHTML=GAMES.map((g,i)=>`<button class="hcard ${BADGES[g.key]?"done":""}" data-k="${g.key}"><em>${g.e}</em><b>${i+1}. ${g.n}</b><span>${g.d}</span></button>`).join("");
+  box.querySelectorAll(".hcard").forEach(b=>b.onclick=()=>go(slideIndex(GAMES.find(g=>g.key===b.dataset.k).el)));
+  const n=GAMES.filter(g=>BADGES[g.key]).length, note=$("#hubNote",hubEl);
+  note.innerHTML = (n===GAMES.length?"🏆 全部徽章集齐！你是冰雪小勇士！":`已获得 ${n} / ${GAMES.length} 枚徽章`)+(n?` · <a href="#" id="hubReset">清空徽章重新挑战</a>`:"");
+  const r=$("#hubReset",hubEl); if(r) r.onclick=e=>{ e.preventDefault(); BADGES={}; try{localStorage.removeItem("harbinBadges");}catch(_){} updBadges(); };
+}
+
+// 4. 游戏一：打包行李
+const PACK=[
+  {e:"🧥",n:"厚羽绒服",ok:1},{e:"🧤",n:"防水手套",ok:1},{e:"🧢",n:"护耳帽子",ok:1},{e:"🧣",n:"围巾/脖套",ok:1},
+  {e:"🥾",n:"雪地靴",ok:1},{e:"🧦",n:"厚袜子",ok:1},{e:"🕶️",n:"墨镜",ok:1},{e:"🔋",n:"充电宝",ok:1},{e:"🔥",n:"暖宝宝",ok:1},{e:"🧴",n:"润唇膏",ok:1},
+  {e:"🩴",n:"人字拖",ok:0,why:"零下二十度穿拖鞋，脚趾头会冻僵的！"},
+  {e:"🩳",n:"短裤",ok:0,why:"太冷啦！要穿保暖秋裤 + 厚裤子。"},
+  {e:"👙",n:"泳衣",ok:0,why:"松花江都冻成冰了，可不能游泳哦～"},
+  {e:"🌂",n:"雨伞",ok:0,why:"哈尔滨冬天下的是雪，不太需要雨伞。"},
+  {e:"🍦",n:"带冰淇淋",ok:0,why:"不用带！到了中央大街就能吃马迭尔冰棍，而且根本不会化 😄"}
+];
+const packEl = addSlide(`<div class="bg" style="background:linear-gradient(160deg,#12224a,#2a1f4f)"></div>
+  <div class="slide-inner">
+    <div class="kicker gold">🎮 小游戏 1</div>
+    <h2>帮我打包行李箱！</h2>
+    <p class="sub">点一点：哪些东西应该带去零下二十多度的哈尔滨？</p>
+    <div class="game">
+      <div class="board"><div class="items" id="packItems"></div></div>
+      <div class="suitcase"><div class="lbl">🧳</div><div class="in" id="packIn"></div><div class="score" id="packScore"></div></div>
+      <div class="msg" id="packMsg"></div>
+      <div style="text-align:center"><button class="btn ghost" id="packReset">🔄 重新玩</button></div>
+    </div>
+  </div>`,"");
+function initPack(){
+  const box=$("#packItems",packEl), inn=$("#packIn",packEl), msg=$("#packMsg",packEl), sc=$("#packScore",packEl);
+  box.innerHTML=""; inn.innerHTML=""; msg.textContent=""; msg.className="msg";
+  let got=0, miss=0; const need=PACK.filter(p=>p.ok).length;
+  const upd=()=>sc.textContent=`${got} / ${need}`; upd();
+  shuffle(PACK).forEach(p=>{
+    const b=h("button",{class:"item"},`<em>${p.e}</em>${p.n}`);
+    b.onclick=()=>{
+      if(p.ok){ b.classList.add("packed"); inn.appendChild(h("span",{},p.e)); got++; upd();
+        msg.className="msg ok"; msg.textContent=["装进去啦！","好选择！👍","没错，必须带！","聪明！"][got%4];
+        if(got===need){ award("pack"); msg.textContent = miss===0?"🎉 太厉害了！一次都没错，行李箱打包完成！":`🎉 打包完成！（选错了 ${miss} 次，下次加油）`; }
+      } else { miss++; b.classList.remove("shake"); void b.offsetWidth; b.classList.add("shake"); msg.className="msg bad"; msg.textContent="❌ "+p.why; }
+    };
+    box.appendChild(b);
+  });
+}
+$("#packReset",packEl).onclick=initPack; initPack();
+regGame("pack","🧳","打包行李箱","选出去冰城该带的东西",packEl);
+
+// 5. 游戏二：行程排序
+const orderEl = addSlide(`<div class="bg" style="background:linear-gradient(160deg,#0f2a3f,#12224a)"></div>
+  <div class="slide-inner">
+    <div class="kicker gold">🎮 小游戏 2</div>
+    <h2>行程大挑战：按顺序排一排！</h2>
+    <p class="sub">从 DAY 1 开始，按顺序点出每天要做的事。还记得吗？</p>
+    <div class="game">
+      <div class="board"><div class="order-slots" id="oSlots"></div></div>
+      <div class="ocards" id="oCards"></div>
+      <div class="msg" id="oMsg"></div>
+      <div style="text-align:center"><button class="btn ghost" id="oReset">🔄 重新玩</button></div>
+    </div>
+  </div>`,"");
+function initOrder(){
+  const slots=$("#oSlots",orderEl), cards=$("#oCards",orderEl), msg=$("#oMsg",orderEl);
+  slots.innerHTML=DAYS.map(d=>`<div class="oslot">DAY ${d.day}<br>?</div>`).join("");
+  cards.innerHTML=""; msg.textContent=""; let next=0, miss=0;
+  shuffle(DAYS).forEach(d=>{
+    const c=h("button",{class:"ocard"},`<em>${d.emoji}</em>${d.short}`);
+    c.onclick=()=>{
+      if(d.day===DAYS[next].day){
+        const s=slots.children[next]; s.className="oslot filled"; s.innerHTML=`<em>${d.emoji}</em>DAY ${d.day}`;
+        c.classList.add("used"); next++; msg.className="msg ok"; if(next===DAYS.length) award("order");
+        msg.textContent = next===DAYS.length ? (miss===0?"🏆 全部答对！你是行程小专家！":`🏆 完成！错了 ${miss} 次，已经很棒了！`) : `✅ 对啦！DAY ${d.day}：${d.title}`;
+      } else { miss++; c.classList.remove("shake"); void c.offsetWidth; c.classList.add("shake"); msg.className="msg bad"; msg.textContent=`🤔 这是 DAY ${d.day} 的事情哦，再想想 DAY ${DAYS[next].day} 做什么？`; }
+    };
+    cards.appendChild(c);
+  });
+}
+$("#oReset",orderEl).onclick=initOrder; initOrder();
+regGame("order","🗓️","行程排序","按顺序排出 8 天的行程",orderEl);
+
+// 6. 游戏三：冰雪知识问答
+const QUIZ=[
+  {e:"🌡️",q:"12月底的哈尔滨，大概有多冷？",o:["10°C 左右","0°C 左右","零下 15 到零下 28°C","零下 80°C"],a:2,x:"哈尔滨冬天非常冷，12月下旬白天常常在零下十几度，晚上会到零下二十多度。"},
+  {e:"⛪",q:"圣索菲亚教堂绿色的大圆顶，看起来最像什么？",o:["西瓜","洋葱头","足球","冰淇淋"],a:1,x:"这种圆顶叫“洋葱头”穹顶，是这种教堂建筑的特色。"},
+  {e:"🧱",q:"中央大街的路是用什么铺成的？",o:["面包石（方石块）","木板","玻璃","冰块"],a:0,x:"中央大街用一块块方方的“面包石”铺成，已经有一百多年历史了。"},
+  {e:"🏰",q:"冰雪大世界的冰城堡，冰块是从哪里来的？",o:["冰箱里冻的","从北极运来的","冻住的松花江","天上掉下来的"],a:2,x:"每年冬天，工人们从冻得厚厚的松花江上切下大冰块，用来盖冰城堡。"},
+  {e:"🍄",q:"雪乡屋顶上那一团团圆圆的厚雪，大家叫它什么？",o:["雪蘑菇","雪馒头","雪西瓜","雪石头"],a:0,x:"因为形状像一个个大蘑菇，所以叫“雪蘑菇”。"},
+  {e:"🦌",q:"驯鹿园里，哪种驯鹿会长角？",o:["只有爸爸鹿","只有妈妈鹿","公鹿母鹿都会长","都不长角"],a:2,x:"驯鹿很特别：公鹿和母鹿都会长角！这在鹿家族里很少见。"},
+  {e:"🐴",q:"东北话里的“爬犁”是什么？",o:["一种梯子","雪橇","一种面条","一种帽子"],a:1,x:"“爬犁”就是雪橇，马拉爬犁就是马儿拉着的雪橇。"},
+  {e:"🐯",q:"东北虎还有另一个名字，叫什么？",o:["华南虎","孟加拉虎","西伯利亚虎","白老虎"],a:2,x:"东北虎也叫西伯利亚虎、阿穆尔虎，是体型最大的猫科动物之一，而且特别不怕冷。"},
+  {e:"🌇",q:"哈尔滨冬天的下午，大概几点天就黑了？",o:["下午 2 点","下午 4 点左右","晚上 7 点","晚上 9 点"],a:1,x:"哈尔滨在中国最东北，冬天下午4点左右太阳就下山了——正好看冰雪大世界亮灯！"},
+  {e:"✈️",q:"我们坐哪家航空公司的飞机去哈尔滨？",o:["四川航空","中国国航","新加坡航空","东方航空"],a:0,x:"去程 3U6022、回程 3U6021，都是四川航空。"}
+];
+const quizEl = addSlide(`<div class="bg" style="background:linear-gradient(160deg,#1b1745,#0b1630)"></div>
+  <div class="slide-inner">
+    <div class="kicker gold">🎮 小游戏 3</div>
+    <h2>冰雪知识大闯关</h2>
+    <div class="game"><div class="quiz" id="quiz"></div></div>
+  </div>`,"");
+let qi=0, qs=0, qorder=[];
+function startQuiz(){ qi=0; qs=0; qorder=shuffle(QUIZ); renderQ(); }
+function renderQ(){
+  const box=$("#quiz",quizEl);
+  if(qi>=qorder.length){
+    const pct=qs/qorder.length, stars=pct===1?3:pct>=.7?2:pct>=.4?1:0; if(stars>=2) award("quiz");
+    box.innerHTML=`<div class="result"><h2>闯关完成！</h2><div class="stars">${"⭐".repeat(stars)}${"☆".repeat(3-stars)}</div>
+      <p class="sub">答对 ${qs} / ${qorder.length} 题 —— ${["再看一遍行程，一定能行！","不错哦！","好厉害！","满分！你是哈尔滨小导游！🏅"][stars]}</p>
+      <p style="margin-top:20px"><button class="btn" id="qAgain">🔄 再玩一次</button></p></div>`;
+    $("#qAgain",box).onclick=startQuiz; return;
+  }
+  const q=qorder[qi];
+  box.innerHTML=`<div class="qtop"><span class="muted">第 ${qi+1} / ${qorder.length} 题</span><span class="score">得分 ${qs}</span></div>
+    <div class="qbar"><i style="width:${qi/qorder.length*100}%"></i></div>
+    <div class="qq"><em>${q.e}</em>${q.q}</div>
+    <div class="opts">${q.o.map((o,i)=>`<button class="opt" data-i="${i}">${"ABCD"[i]}. ${o}</button>`).join("")}</div>
+    <div class="explain" id="qx"></div>
+    <div style="text-align:right;margin-top:14px"><button class="btn" id="qNext" style="display:none">下一题 →</button></div>`;
+  box.querySelectorAll(".opt").forEach(b=>b.onclick=()=>{
+    const i=+b.dataset.i; box.querySelectorAll(".opt").forEach(x=>x.disabled=true);
+    box.querySelectorAll(".opt")[q.a].classList.add("right");
+    if(i===q.a){ qs++; } else b.classList.add("wrong");
+    const x=$("#qx",box); x.style.display="block"; x.innerHTML=(i===q.a?"✅ 答对啦！":"💡 正确答案是 "+"ABCD"[q.a]+"。")+" "+q.x;
+    $(".score",box).textContent="得分 "+qs;
+    const n=$("#qNext",box); n.style.display="inline-block"; n.onclick=()=>{qi++;renderQ();};
+  });
+}
+startQuiz();
+regGame("quiz","🧠","冰雪知识闯关","10 道题，拿到 2 颗星过关",quizEl);
+
+// ================= 新游戏 4–9 =================
+const EF="'Apple Color Emoji','Segoe UI Emoji','Noto Color Emoji',sans-serif";
+const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const curEl=()=>slides[cur]?slides[cur].el:null;
+
+// 4. 马拉爬犁冲冲冲
+const sledEl=addSlide(`<div class="bg" style="background:linear-gradient(160deg,#10284d,#1d3d6e)"></div>
+  <div class="slide-inner">
+    <div class="kicker gold">🎮 小游戏 4</div>
+    <h2>马拉爬犁冲冲冲！</h2>
+    <p class="sub">躲开大树 🌲 和石头 🪨，收集雪花 ❄️ 和马迭尔冰棍 🍦（+5），冲到 1000 米就过关！</p>
+    <div class="game">
+      <div class="ghud"><span class="score" id="sledHud"></span><span id="sledLife" style="font-size:22px"></span></div>
+      <div class="cvwrap noswipe"><canvas class="gcv" id="sledCv" width="960" height="420"></canvas><div class="cvover" id="sledOver"></div></div>
+      <div class="ctrl noswipe"><button class="btn" id="sledUp">⬆️ 上</button><span class="muted small">键盘 ↑ ↓ · 或点画面上半 / 下半</span><button class="btn" id="sledDn">⬇️ 下</button></div>
+    </div>
+  </div>`);
+regGame("sled","🛷","马拉爬犁冲冲冲","躲障碍、收雪花，冲到 1000 米",sledEl);
+(function(){
+  const cv=$("#sledCv",sledEl), c=cv.getContext("2d"), over=$("#sledOver",sledEl), hud=$("#sledHud",sledEl), life=$("#sledLife",sledEl);
+  const W=960,H=420,LANES=[170,265,360],GOAL=1000;
+  let st, raf=0, running=false, last=0, flash=null;
+  function reset(){ st={lane:1,y:LANES[1],dist:0,flakes:0,hp:3,speed:5,obs:[],inv:0}; }
+  function showOver(html){ over.innerHTML=html; over.style.display="flex"; const b=over.querySelector("button"); if(b) b.onclick=start; }
+  function start(){ reset(); over.style.display="none"; running=true; cancelAnimationFrame(raf); last=performance.now(); raf=requestAnimationFrame(loop); }
+  function stop(){ running=false; cancelAnimationFrame(raf); }
+  function move(d){ if(running) st.lane=Math.max(0,Math.min(2,st.lane+d)); }
+  function spawn(){
+    const r=Math.random(), lane=rnd(0,2); let o;
+    if(r<.45){ const near=st.obs.filter(x=>x.bad&&x.x>W-170).length; o= near>=2?{e:"❄️",v:1}:{e:Math.random()<.6?"🌲":"🪨",bad:1}; }
+    else if(r<.87) o={e:"❄️",v:1}; else o={e:"🍦",v:5};
+    if(st.obs.some(x=>x.lane===lane&&x.x>W-90)) return;
+    o.x=W+40; o.lane=lane; st.obs.push(o);
+  }
+  function loop(now){
+    if(!running) return;
+    const dt=Math.min(2,(now-last)/16.67); last=now;
+    st.speed=5+st.dist/180; st.dist+=st.speed*dt*0.08;
+    st.y+=(LANES[st.lane]-st.y)*Math.min(1,0.28*dt);
+    if(st.inv>0) st.inv-=dt;
+    if(Math.random()<0.035*dt*(1+st.dist/900)) spawn();
+    for(const o of st.obs){
+      o.x-=st.speed*dt*1.4;
+      if(!o.hit && Math.abs(o.x-165)<55 && o.lane===st.lane){
+        o.hit=1;
+        if(o.bad){ if(st.inv<=0){ st.hp--; st.inv=60; flash="rgba(255,93,108,.4)"; } }
+        else { st.flakes+=o.v; o.gone=1; }
+      }
+    }
+    st.obs=st.obs.filter(o=>o.x>-60&&!o.gone);
+    draw();
+    if(st.hp<=0){ stop(); showOver(`<h3>哎呀，撞到啦！💥</h3><p>跑了 ${Math.floor(st.dist)} 米 · 收集 ❄️ ${st.flakes}</p><button class="btn">🔄 再来一次</button>`); return; }
+    if(st.dist>=GOAL){ stop(); award("sled"); showOver(`<h3>🏁 冲到终点啦！</h3><p>收集 ❄️ ${st.flakes} 个${st.flakes>=40?" —— 你是雪花大王！👑":""}</p><button class="btn">🔄 再跑一次</button>`); return; }
+    raf=requestAnimationFrame(loop);
+  }
+  function draw(){
+    const g=c.createLinearGradient(0,0,0,H); g.addColorStop(0,"#16305e"); g.addColorStop(.27,"#4a7cc0"); g.addColorStop(.29,"#f2f9ff"); g.addColorStop(1,"#d3e9ff");
+    c.fillStyle=g; c.fillRect(0,0,W,H);
+    c.textAlign="center"; c.textBaseline="middle";
+    c.font="34px "+EF; const off=(st.dist*6)%130;
+    for(let i=0;i<9;i++) c.fillText("🌲",i*130-off+40,98);
+    c.strokeStyle="rgba(120,160,210,.4)"; c.lineWidth=3; c.setLineDash([24,18]); c.lineDashOffset=st.dist*14;
+    [217,312].forEach(y=>{ c.beginPath(); c.moveTo(0,y); c.lineTo(W,y); c.stroke(); }); c.setLineDash([]);
+    c.font="54px "+EF; st.obs.forEach(o=>c.fillText(o.e,o.x,LANES[o.lane]));
+    if(!(st.inv>0 && Math.floor(st.inv/6)%2)){
+      c.save(); c.translate(205,st.y-4); c.scale(-1,1); c.font="60px "+EF; c.fillText("🐎",0,0); c.restore();
+      c.font="50px "+EF; c.fillText("🛷",135,st.y+6);
+    }
+    c.fillStyle="rgba(255,255,255,.3)"; c.fillRect(20,16,W-80,10);
+    c.fillStyle="#ffd166"; c.fillRect(20,16,(W-80)*Math.min(1,st.dist/GOAL),10);
+    c.font="24px "+EF; c.fillText("🏁",W-34,22);
+    if(flash){ c.fillStyle=flash; c.fillRect(0,0,W,H); flash=null; }
+    hud.textContent=`🏁 ${Math.floor(st.dist)} / ${GOAL} 米 · ❄️ ${st.flakes}`;
+    life.textContent="❤️".repeat(Math.max(0,st.hp))+"🤍".repeat(3-Math.max(0,st.hp));
+  }
+  document.addEventListener("keydown",e=>{
+    if(curEl()!==sledEl) return;
+    if(e.key==="ArrowUp"||e.key==="w"){ e.preventDefault(); move(-1); }
+    else if(e.key==="ArrowDown"||e.key==="s"){ e.preventDefault(); move(1); }
+  });
+  cv.addEventListener("pointerdown",e=>{ const r=cv.getBoundingClientRect(); move(e.clientY-r.top<r.height/2?-1:1); });
+  $("#sledUp",sledEl).onclick=()=>move(-1); $("#sledDn",sledEl).onclick=()=>move(1);
+  reset(); draw();
+  showOver(`<h3>🛷 准备好了吗？</h3><p>↑ ↓ 换跑道 · 撞到 3 次就结束 · 越跑越快哦！</p><button class="btn">▶ 开始</button>`);
+  slides[slides.length-1].onLeave=()=>{ if(running){ stop(); showOver(`<h3>⏸️ 暂停啦</h3><p>已经跑了 ${Math.floor(st.dist)} 米</p><button class="btn">▶ 重新开始</button>`); } };
+})();
+
+// 5. 雪乡打雪仗
+const whackEl=addSlide(`<div class="bg" style="background:linear-gradient(160deg,#1a1f4a,#3a1f3f)"></div>
+  <div class="slide-inner">
+    <div class="kicker gold">🎮 小游戏 5</div>
+    <h2>雪乡打雪仗！</h2>
+    <p class="sub">雪人 ⛄ 冒出来就点它扔雪球（+1）！圣诞老人 🎅 +3，可别打到小驯鹿 🦌（-2）。30 秒得 20 分过关！</p>
+    <div class="game">
+      <div class="ghud" style="max-width:620px"><span class="score" id="wScore">得分 0</span><span class="score" id="wTime">⏱ 30 秒</span></div>
+      <div class="wgrid noswipe" id="wGrid"></div>
+      <div class="msg" id="wMsg"></div>
+      <div style="text-align:center"><button class="btn" id="wStart">▶ 开始</button></div>
+    </div>
+  </div>`);
+regGame("whack","⛄","雪乡打雪仗","30 秒内打中雪人，得 20 分",whackEl);
+(function(){
+  const grid=$("#wGrid",whackEl), sc=$("#wScore",whackEl), tm=$("#wTime",whackEl), msg=$("#wMsg",whackEl), btn=$("#wStart",whackEl);
+  let score=0,left=30,clock=null,spawnT=null,playing=false;
+  const holes=Array.from({length:9},()=>{
+    const d=h("div",{class:"hole"},`<div class="who"></div><div class="pow"></div>`);
+    d.addEventListener("pointerdown",()=>hit(d)); grid.appendChild(d); return d; });
+  function pow(d,t){ const p=$(".pow",d); p.textContent=t; p.classList.remove("on"); void p.offsetWidth; p.classList.add("on"); }
+  function hit(d){
+    if(!playing||!d.classList.contains("up")) return;
+    d.classList.remove("up"); clearTimeout(d._t);
+    const k=d.dataset.k;
+    if(k==="s"){ score+=1; pow(d,"💥"); msg.className="msg ok"; msg.textContent=["啪！","打中啦！","好准！"][rnd(0,2)]; }
+    else if(k==="x"){ score+=3; pow(d,"🎁"); msg.className="msg ok"; msg.textContent="🎅 圣诞老人送你礼物！+3"; }
+    else { score=Math.max(0,score-2); pow(d,"😢"); msg.className="msg bad"; msg.textContent="哎呀，小驯鹿被打中了！-2"; }
+    sc.textContent="得分 "+score;
+  }
+  function pop(){
+    if(!playing) return;
+    const free=holes.filter(x=>!x.classList.contains("up"));
+    if(free.length){
+      const d=free[rnd(0,free.length-1)], r=Math.random(), k=r<.13?"x":r<.33?"r":"s";
+      d.dataset.k=k; $(".who",d).textContent={s:"⛄",x:"🎅",r:"🦌"}[k]; d.classList.add("up");
+      d._t=setTimeout(()=>d.classList.remove("up"),Math.max(600,1250-(30-left)*20));
+    }
+    spawnT=setTimeout(pop,rnd(380,720)-(30-left)*6);
+  }
+  function end(show){
+    playing=false; clearInterval(clock); clearTimeout(spawnT); holes.forEach(d=>{ d.classList.remove("up"); clearTimeout(d._t); });
+    btn.textContent="🔄 再玩一次"; btn.style.display="inline-block";
+    if(!show) return;
+    if(score>=20){ award("whack"); msg.className="msg ok"; msg.textContent=`🎉 时间到！得了 ${score} 分，你是打雪仗冠军！`; }
+    else { msg.className="msg bad"; msg.textContent=`⏰ 时间到！得了 ${score} 分，差一点点，再来一次！`; }
+  }
+  btn.onclick=()=>{
+    score=0; left=30; sc.textContent="得分 0"; tm.textContent="⏱ 30 秒"; msg.textContent=""; btn.style.display="none"; playing=true;
+    clock=setInterval(()=>{ left--; tm.textContent=`⏱ ${left} 秒`; if(left<=0) end(true); },1000); pop();
+  };
+  slides[slides.length-1].onLeave=()=>{ if(playing){ end(false); msg.className="msg"; msg.textContent="⏸️ 游戏暂停了，点“再玩一次”重新开始"; } };
+})();
+
+// 6. 冰雕翻翻乐
+const PAIRS=[["⛪","圣索菲亚教堂"],["🍄","雪蘑菇"],["🦌","驯鹿"],["🐯","东北虎"],["🏰","冰城堡"],["🛷","马拉爬犁"],["🍦","马迭尔冰棍"],["⛷️","亚布力滑雪"]];
+const memEl=addSlide(`<div class="bg" style="background:linear-gradient(160deg,#0e2f45,#1b1745)"></div>
+  <div class="slide-inner">
+    <div class="kicker gold">🎮 小游戏 6</div>
+    <h2>冰雕翻翻乐</h2>
+    <p class="sub">翻开两张一样的卡片就配对成功。看看你几步能全部找到？</p>
+    <div class="game">
+      <div class="ghud" style="max-width:600px"><span class="score" id="mMoves">步数 0</span><span class="score" id="mPairs">配对 0 / 8</span></div>
+      <div class="mgrid noswipe" id="mGrid"></div>
+      <div class="msg" id="mMsg"></div>
+      <div style="text-align:center"><button class="btn ghost" id="mReset">🔄 重新洗牌</button></div>
+    </div>
+  </div>`);
+regGame("memory","🧊","冰雕翻翻乐","翻牌配对，找出 8 对景点",memEl);
+(function(){
+  const grid=$("#mGrid",memEl), mv=$("#mMoves",memEl), pr=$("#mPairs",memEl), msg=$("#mMsg",memEl);
+  let open=[], moves=0, done=0, lock=false;
+  function init(){
+    grid.innerHTML=""; open=[]; moves=0; done=0; lock=false; mv.textContent="步数 0"; pr.textContent="配对 0 / 8"; msg.textContent="";
+    shuffle([...PAIRS,...PAIRS]).forEach(([e,n])=>{
+      const b=h("button",{class:"mcard"},`<div class="in"><div class="f">❄</div><div class="b">${e}<small>${n}</small></div></div>`);
+      b.dataset.e=e; b.dataset.n=n;
+      b.onclick=()=>{
+        if(lock||b.classList.contains("flip")) return;
+        b.classList.add("flip"); open.push(b);
+        if(open.length<2) return;
+        moves++; mv.textContent="步数 "+moves;
+        const [a,c]=open;
+        if(a.dataset.e===c.dataset.e){
+          a.classList.add("ok"); c.classList.add("ok"); open=[]; done++; pr.textContent=`配对 ${done} / 8`;
+          msg.className="msg ok"; msg.textContent=`✅ ${a.dataset.e} ${a.dataset.n}！`;
+          if(done===8){ award("memory"); msg.textContent = moves<=14?`🏆 只用了 ${moves} 步！超级记忆王！`:moves<=20?`🎉 ${moves} 步完成，记性真好！`:`🎉 完成啦！用了 ${moves} 步，再玩一次试试更少步数？`; }
+        } else { lock=true; setTimeout(()=>{ a.classList.remove("flip"); c.classList.remove("flip"); open=[]; lock=false; },800); }
+      };
+      grid.appendChild(b);
+    });
+  }
+  $("#mReset",memEl).onclick=init; init();
+})();
+
+// 7. 冰块搭城堡（乘法）
+const castEl=addSlide(`<div class="bg" style="background:linear-gradient(160deg,#0b1630,#22306a)"></div>
+  <div class="slide-inner">
+    <div class="kicker gold">🎮 小游戏 7</div>
+    <h2>九九乘法 · 冰块搭城堡</h2>
+    <p class="sub">每答对一道乘法题，就能从松花江切一块冰盖城堡。搭满 12 块，冰城堡就会亮灯！</p>
+    <div class="castle-wrap">
+      <div class="castle" id="cCastle"><div class="flags"><span>🚩</span><span>🏮</span><span>🚩</span></div><div class="cgrid" id="cGrid"></div></div>
+      <div>
+        <div class="ghud" style="max-width:none"><span class="score" id="cProg">冰块 0 / 12</span><span class="score" id="cStreak"></span></div>
+        <div class="mathq" id="cQ"></div>
+        <div class="mopts noswipe" id="cOpts"></div>
+        <div class="msg" id="cMsg" style="margin-top:12px"></div>
+        <div style="text-align:center"><button class="btn ghost" id="cReset">🔄 重新盖一座</button></div>
+      </div>
+    </div>
+  </div>`);
+regGame("castle","🏰","冰块搭城堡","答对乘法题，盖一座会发光的冰城堡",castEl);
+(function(){
+  const N=12, grid=$("#cGrid",castEl), castle=$("#cCastle",castEl), q=$("#cQ",castEl), opts=$("#cOpts",castEl), msg=$("#cMsg",castEl), prog=$("#cProg",castEl), stk=$("#cStreak",castEl);
+  let built=0, wrong=0, streak=0, cur_q=null;
+  function slot(k){ const row=Math.floor(k/4); return (2-row)*4+k%4; }
+  function next(){
+    if(built>=N){
+      castle.classList.add("done"); q.textContent="🏰✨"; opts.innerHTML=""; award("castle");
+      msg.className="msg ok"; msg.textContent = wrong===0?"🌈 冰城堡亮灯啦！全部答对，太厉害了！":`🌈 冰城堡亮灯啦！（答错 ${wrong} 次）`; return;
+    }
+    const a=rnd(2,9), b=rnd(2,9), ans=a*b, set=new Set([ans]);
+    const cand=shuffle([a*(b+1),a*(b-1),(a+1)*b,(a-1)*b,ans+10,ans-10,ans+1,ans-1]).filter(x=>x>0);
+    for(const x of cand){ if(set.size>=4) break; set.add(x); }
+    cur_q={a,b,ans};
+    q.textContent=`${a} × ${b} = ?`;
+    opts.innerHTML=shuffle([...set]).map(v=>`<button class="opt" data-v="${v}">${v}</button>`).join("");
+    opts.querySelectorAll(".opt").forEach(btn=>btn.onclick=()=>{
+      const v=+btn.dataset.v;
+      if(v===cur_q.ans){
+        const s=grid.children[slot(built)]; s.className="cblk on"; s.textContent=v; built++; streak++;
+        prog.textContent=`冰块 ${built} / ${N}`; stk.textContent=streak>=3?`🔥 连对 ${streak}`:"";
+        msg.className="msg ok"; msg.textContent=`✅ ${a} × ${b} = ${v}`; next();
+      } else {
+        wrong++; streak=0; stk.textContent=""; btn.disabled=true; btn.classList.add("wrong");
+        msg.className="msg bad"; msg.textContent=`🧊 冰块裂开了！再算算：${a} 个 ${b} 是多少？`;
+      }
+    });
+  }
+  function init(){ built=0; wrong=0; streak=0; castle.classList.remove("done"); grid.innerHTML=Array.from({length:N}).map(()=>`<div class="cblk"></div>`).join("");
+    prog.textContent=`冰块 0 / ${N}`; stk.textContent=""; msg.textContent=""; next(); }
+  $("#cReset",castEl).onclick=init; init();
+})();
+
+// 8. 东北虎林园：快数老虎
+const tigerEl=addSlide(`<div class="bg" style="background:linear-gradient(160deg,#2a1d0e,#12224a)"></div>
+  <div class="slide-inner">
+    <div class="kicker gold">🎮 小游戏 8</div>
+    <h2>东北虎林园：快数老虎！</h2>
+    <p class="sub">老虎只出现 3 秒，然后暴风雪就来了！只数老虎 🐯，驯鹿 🦌 和狐狸 🦊 不算哦。5 轮答对 4 轮过关。</p>
+    <div class="game">
+      <div class="ghud" style="max-width:680px"><span class="score" id="tRound">第 0 / 5 轮</span><span class="score" id="tScore">答对 0</span></div>
+      <div class="field noswipe" id="tField"><div class="cover">🐯 准备好眼睛了吗？<br><span style="position:static;transform:none;font-size:18px" class="muted">点下面的“开始”</span></div></div>
+      <div class="opts noswipe" id="tOpts" style="max-width:620px;margin:0 auto;width:100%;grid-template-columns:repeat(4,1fr)"></div>
+      <div class="msg" id="tMsg"></div>
+      <div style="text-align:center"><button class="btn" id="tStart">▶ 开始</button></div>
+    </div>
+  </div>`);
+regGame("tiger","🐯","快数老虎","老虎只出现 3 秒，数清有几只",tigerEl);
+(function(){
+  const field=$("#tField",tigerEl), opts=$("#tOpts",tigerEl), msg=$("#tMsg",tigerEl), btn=$("#tStart",tigerEl), rd=$("#tRound",tigerEl), sc=$("#tScore",tigerEl);
+  const R=5; let round=0, right=0, timer=null, n=0;
+  function play(){
+    if(round>=R){ round=0; right=0; }
+    clearTimeout(timer); btn.style.display="none"; opts.innerHTML=""; msg.textContent="";
+    rd.textContent=`第 ${round+1} / ${R} 轮`; sc.textContent=`答对 ${right}`;
+    n=3+round+rnd(0,2); const decoy=round, trees=4;
+    const cells=shuffle(Array.from({length:40},(_,i)=>i)).slice(0,n+decoy+trees);
+    const kinds=[...Array(n).fill("🐯"),...Array.from({length:decoy},()=>Math.random()<.5?"🦌":"🦊"),...Array(trees).fill("🌲")];
+    field.innerHTML=cells.map((cidx,i)=>{ const x=(cidx%10)*9.6+6+rnd(-2,2), y=Math.floor(cidx/10)*20+22+rnd(-3,3);
+      return `<span style="left:${x}%;top:${y}%">${kinds[i]}</span>`; }).join("");
+    timer=setTimeout(ask, 3000-round*250);
+  }
+  function ask(){
+    field.insertAdjacentHTML("beforeend",`<div class="cover">🌨️ 暴风雪来啦！<br>一共有几只老虎 🐯？</div>`);
+    const set=new Set([n]); while(set.size<4){ const v=n+rnd(-3,3); if(v>0) set.add(v); }
+    opts.innerHTML=[...set].sort((a,b)=>a-b).map(v=>`<button class="opt" style="text-align:center;font-size:26px;font-weight:900" data-v="${v}">${v}</button>`).join("");
+    opts.querySelectorAll(".opt").forEach(b=>b.onclick=()=>{
+      opts.querySelectorAll(".opt").forEach(x=>{ x.disabled=true; if(+x.dataset.v===n) x.classList.add("right"); });
+      const ok=+b.dataset.v===n; if(ok) right++; else b.classList.add("wrong");
+      const cv=$(".cover",field); if(cv) cv.remove();
+      round++; sc.textContent=`答对 ${right}`;
+      msg.className="msg "+(ok?"ok":"bad"); msg.textContent=ok?`✅ 对啦！一共 ${n} 只老虎！`:`🐯 是 ${n} 只哦，看看雪地里的老虎们～`;
+      if(round>=R){
+        if(right>=4){ award("tiger"); msg.textContent+=`  🏆 ${R} 轮答对 ${right} 轮，火眼金睛！`; }
+        else msg.textContent+=`  这次答对 ${right} 轮，再挑战一次吧！`;
+        btn.textContent="🔄 再玩一次";
+      } else btn.textContent="下一轮 →";
+      btn.style.display="inline-block";
+    });
+  }
+  btn.onclick=play;
+  slides[slides.length-1].onLeave=()=>clearTimeout(timer);
+})();
+
+// 9. 堆个雪人
+const smEl=addSlide(`<div class="bg" style="background:linear-gradient(160deg,#12224a,#2a1f4f)"></div>
+  <div class="slide-inner">
+    <div class="kicker gold">🎮 小游戏 9</div>
+    <h2>堆个雪人，拍照留念！</h2>
+    <p class="sub">给雪人戴帽子、围围巾、起名字，打扮好了按“📸 拍照”。</p>
+    <div class="sm-wrap">
+      <div class="sm-stage"><svg id="smSvg" viewBox="0 0 320 400"></svg><div class="flashw" id="smFlash"></div></div>
+      <div class="sm-opts noswipe" id="smOpts"></div>
+    </div>
+  </div>`);
+regGame("snowman","☃️","堆个雪人","打扮你自己的雪人，拍照留念",smEl);
+(function(){
+  const svg=$("#smSvg",smEl), box=$("#smOpts",smEl);
+  const OPT={
+    hat:{t:"🎩 帽子",v:["🎩","👒","🧢","👑","🎄","✖"]},
+    eyes:{t:"👀 眼睛",v:["⚫","🕶️","⭐"]},
+    nose:{t:"👃 鼻子",v:["🥕","🍓","🍒"]},
+    scarf:{t:"🧣 围巾颜色",v:["#ff5d6c","#4aa8ff","#5ee6a8","#ffd166","#b28dff"]},
+    arms:{t:"🙌 手臂",v:["🌿","🧤","✖"]},
+    bg:{t:"🌄 背景",v:["☀️","🏮","🌈"]}
+  };
+  const S={hat:"🎩",eyes:"⚫",nose:"🥕",scarf:"#ff5d6c",arms:"🌿",bg:"☀️",name:"",snap:false};
+  const T=(x,y,s,e)=>`<text x="${x}" y="${y}" font-size="${s}" text-anchor="middle" dominant-baseline="central" font-family="${EF.replace(/'/g,"")}">${e}</text>`;
+  function render(){
+    let bg;
+    if(S.bg==="☀️") bg=`<defs><linearGradient id="smg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8fd0ff"/><stop offset="1" stop-color="#e8f6ff"/></linearGradient></defs><rect width="320" height="400" fill="url(#smg)"/>${T(270,48,40,"☀️")}${T(40,250,40,"🌲")}${T(285,260,36,"🌲")}`;
+    else if(S.bg==="🏮") bg=`<rect width="320" height="400" fill="#0f1b3d"/>${T(40,40,30,"🏮")}${T(110,26,26,"🏮")}${T(210,26,26,"🏮")}${T(280,40,30,"🏮")}${T(40,250,40,"🏡")}${T(285,255,36,"🍄")}`;
+    else bg=`<rect width="320" height="400" fill="#160f3e"/>`+[["#ff9eb5",10,150,46,180],["#8fe3ff",60,110,50,220],["#ffd166",230,120,46,210],["#7ff0c0",270,160,44,170]].map(([f,x,y,w,hh])=>`<rect x="${x}" y="${y}" width="${w}" height="${hh}" fill="${f}" opacity=".55"/><rect x="${x}" y="${y-14}" width="${w}" height="14" fill="${f}" opacity=".35"/>`).join("")+T(160,30,24,"✨");
+    const sx="#cfe3f5";
+    const arms = S.arms==="✖"?"":`<line x1="112" y1="185" x2="42" y2="140" stroke="#6b4423" stroke-width="7" stroke-linecap="round"/><line x1="58" y1="150" x2="48" y2="122" stroke="#6b4423" stroke-width="5" stroke-linecap="round"/>
+      <line x1="208" y1="185" x2="278" y2="140" stroke="#6b4423" stroke-width="7" stroke-linecap="round"/><line x1="262" y1="150" x2="274" y2="122" stroke="#6b4423" stroke-width="5" stroke-linecap="round"/>`+(S.arms==="🧤"?T(40,136,30,"🧤")+T(280,136,30,"🧤"):"");
+    const eyes = S.eyes==="⚫"?`<circle cx="145" cy="85" r="6" fill="#222"/><circle cx="175" cy="85" r="6" fill="#222"/>`:S.eyes==="🕶️"?T(160,86,52,"🕶️"):T(145,85,20,"⭐")+T(175,85,20,"⭐");
+    const nose = S.nose==="🥕"?`<polygon points="160,96 160,108 198,103" fill="#ff8c2b"/>`:T(162,103,22,S.nose);
+    const mouth=[0,1,2,3,4].map(i=>`<circle cx="${144+i*8}" cy="${117+Math.abs(i-2)*-2+4}" r="2.6" fill="#333"/>`).join("");
+    const hat = S.hat==="✖"?"":T(160,46,S.hat==="🎄"?60:72,S.hat);
+    svg.innerHTML = bg+`<ellipse cx="160" cy="382" rx="150" ry="26" fill="#ffffff"/>`+arms+
+      `<circle cx="160" cy="300" r="85" fill="#fff" stroke="${sx}" stroke-width="3"/><circle cx="160" cy="185" r="62" fill="#fff" stroke="${sx}" stroke-width="3"/>
+       <circle cx="160" cy="166" r="6" fill="#333"/><circle cx="160" cy="192" r="6" fill="#333"/><circle cx="160" cy="218" r="6" fill="#333"/>
+       <circle cx="160" cy="272" r="7" fill="#333"/><circle cx="160" cy="302" r="7" fill="#333"/>
+       <circle cx="160" cy="95" r="46" fill="#fff" stroke="${sx}" stroke-width="3"/>`+eyes+nose+mouth+
+      `<rect x="112" y="128" width="96" height="18" rx="9" fill="${S.scarf}"/><rect x="178" y="136" width="18" height="50" rx="6" fill="${S.scarf}"/>`+hat+
+      (S.name?`<rect x="60" y="356" width="200" height="34" rx="17" fill="rgba(11,22,48,.75)"/><text x="160" y="373" font-size="17" font-weight="800" fill="#fff" text-anchor="middle" dominant-baseline="central">${esc(S.name)}${S.snap?" · 哈尔滨 2026":""}</text>`:"");
+  }
+  box.innerHTML=Object.entries(OPT).map(([k,o])=>`<div class="sm-row"><b>${o.t}</b><div class="ch">${o.v.map(v=>
+    k==="scarf"?`<button data-k="${k}" data-v="${v}" style="background:${v}" aria-label="颜色"></button>`:`<button data-k="${k}" data-v="${v}">${v}</button>`).join("")}</div></div>`).join("")+
+    `<div class="sm-row wide"><b>✏️ 给雪人起个名字</b><input id="smName" maxlength="12" placeholder="比如：雪宝宝、Snowy…"></div>
+     <div class="wide" style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn" id="smSnap">📸 拍照</button><button class="btn ghost" id="smRand">🎲 随机打扮</button></div>
+     <div class="msg wide" id="smMsg" style="text-align:left"></div>`;
+  function mark(){ box.querySelectorAll(".ch button").forEach(b=>b.classList.toggle("on",S[b.dataset.k]===b.dataset.v)); }
+  box.querySelectorAll(".ch button").forEach(b=>b.onclick=()=>{ S[b.dataset.k]=b.dataset.v; S.snap=false; mark(); render(); });
+  $("#smName",box).oninput=e=>{ S.name=e.target.value.trim(); S.snap=false; render(); };
+  $("#smRand",box).onclick=()=>{ for(const k in OPT){ const v=OPT[k].v; S[k]=v[rnd(0,v.length-1)]; } S.snap=false; mark(); render(); };
+  $("#smSnap",box).onclick=()=>{
+    if(!S.name){ S.name="我的雪人"; $("#smName",box).value=S.name; }
+    S.snap=true; render(); const f=$("#smFlash",smEl); f.classList.remove("on"); void f.offsetWidth; f.classList.add("on");
+    award("snowman"); const m=$("#smMsg",box); m.className="msg ok"; m.textContent=`📸 咔嚓！“${S.name}” 拍好啦！可以截图保存～`;
+  };
+  mark(); render();
+})();
+
+
+// 7. 结尾倒计时
+addSlide(`<div class="bg" style="background:radial-gradient(ellipse at 50% 30%,#2b4b8f,#0b1630 65%)"></div>
+  <div class="slide-inner" style="align-items:center;justify-content:center;text-align:center;gap:18px">
+    <div class="kicker">⏳ 距离出发还有</div>
+    <div class="countdown" id="cdown"></div>
+    <h2>哈尔滨，我们来啦！❄️</h2>
+    <p class="sub">2026年12月22日 21:30 · 温州龙湾国际机场 T2 · 四川航空 3U6022</p>
+    <div class="chips" style="margin-top:8px">
+      <div class="chip">⛪ 圣索菲亚教堂</div><div class="chip">🍄 雪乡</div><div class="chip">🦌 驯鹿</div><div class="chip">🐯 东北虎</div><div class="chip">🏰 冰雪大世界</div>
+    </div>
+    <p class="muted small" style="margin-top:20px">图片：Wikimedia Commons（各作者，按各自授权）· 视频：YouTube 各频道 · 景区开放时间与票价以官方公布为准</p>
+    <button class="btn ghost" onclick="go(0)">↺ 回到封面</button>
+  </div>`,"",()=>{});
+function tick(){
+  const el=$("#cdown"); if(!el) return;
+  const diff=new Date("2026-12-22T21:30:00+08:00")-new Date();
+  if(diff<=0){ el.innerHTML='<div class="cd"><b>🎉</b>出发啦！</div>'; return; }
+  const d=Math.floor(diff/864e5), hh=Math.floor(diff/36e5)%24, m=Math.floor(diff/6e4)%60, s=Math.floor(diff/1e3)%60;
+  el.innerHTML=[[d,"天"],[hh,"小时"],[m,"分钟"],[s,"秒"]].map(([v,l])=>`<div class="cd"><b>${String(v).padStart(2,"0")}</b>${l}</div>`).join("");
+}
+setInterval(tick,1000);
+
+/* ---------- 挂载 & 导航 ---------- */
+const deck=$("#deck"), dots=$("#dots");
+slides.forEach((s,i)=>{ deck.appendChild(s.el); const b=h("button",{"aria-label":"第"+(i+1)+"页"}); b.onclick=()=>go(i); dots.appendChild(b); });
+let cur=-1;
+function go(i){
+  i=Math.max(0,Math.min(slides.length-1,i)); if(i===cur) return;
+  slides.forEach((s,k)=>{ s.el.classList.toggle("active",k===i); s.el.classList.toggle("prev",k<i); if(k!==i) stopVideos(s.el); });
+  [...dots.children].forEach((d,k)=>d.classList.toggle("on",k===i));
+  $("#counter").textContent=`${i+1} / ${slides.length}`;
+  $("#progress").style.width=((i+1)/slides.length*100)+"%";
+  if(cur>=0&&slides[cur].onLeave) slides[cur].onLeave(slides[cur].el);
+  cur=i; const s=slides[i]; if(s.onEnter) s.onEnter(s.el);
+  // 预加载下一页图片
+  const n=slides[i+1]; if(n && n.onEnter && n.el.classList.contains("day")) n.onEnter(n.el);
+  tick();
+  try{ history.replaceState(null,"","#"+(i+1)); }catch(e){}
+}
+window.go=go;
+$("#prevBtn").onclick=()=>go(cur-1); $("#nextBtn").onclick=()=>go(cur+1);
+document.addEventListener("keydown",e=>{
+  if(e.target.closest&&e.target.closest("input,textarea")) return;
+  if(e.key==="ArrowRight"||e.key==="PageDown"||(e.key===" "&&e.target===document.body)){e.preventDefault();go(cur+1);}
+  else if(e.key==="ArrowLeft"||e.key==="PageUp"){e.preventDefault();go(cur-1);}
+  else if(e.key==="f"||e.key==="F"){toggleFS();}
+  else if(e.key==="Escape"){$("#lightbox").classList.remove("on");}
+});
+let tx=null; document.addEventListener("touchstart",e=>tx=(e.target.closest&&e.target.closest(".noswipe"))?null:e.touches[0].clientX,{passive:true});
+document.addEventListener("touchend",e=>{ if(tx===null) return; const dx=e.changedTouches[0].clientX-tx; if(Math.abs(dx)>70) go(cur+(dx<0?1:-1)); tx=null; });
+function toggleFS(){ try{ document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen(); }catch(e){} }
+$("#fsBtn").onclick=toggleFS;
+updBadges();
+go(Math.max(0,(parseInt(location.hash.slice(1))||1)-1));
+
+/* ---------- 飘雪 ---------- */
+const cv=$("#snow"), cx=cv.getContext("2d"); let flakes=[], snowOn=true;
+function rs(){ cv.width=innerWidth; cv.height=innerHeight; } addEventListener("resize",rs); rs();
+for(let i=0;i<120;i++) flakes.push({x:Math.random()*innerWidth,y:Math.random()*innerHeight,r:Math.random()*2.6+.8,s:Math.random()*.8+.3,w:Math.random()*Math.PI*2});
+(function loop(){
+  cx.clearRect(0,0,cv.width,cv.height);
+  if(snowOn){ cx.fillStyle="rgba(255,255,255,.85)";
+    for(const f of flakes){ f.y+=f.s; f.w+=.01; f.x+=Math.sin(f.w)*.4; if(f.y>cv.height){f.y=-5;f.x=Math.random()*cv.width;}
+      cx.beginPath(); cx.arc(f.x,f.y,f.r,0,Math.PI*2); cx.fill(); } }
+  requestAnimationFrame(loop);
+})();
+$("#snowBtn").onclick=()=>{ snowOn=!snowOn; $("#snowBtn").style.opacity=snowOn?1:.5; };
+</script>
+</body>
+</html>

@@ -32,6 +32,7 @@
       {"text": "Mum cut a cake into 8 equal pieces. The family ate 5 pieces. What fraction is left?", "options": ["5/8", "3/8", "3/5", "1/8"], "answer": "3/8", "difficulty": 2},
       {"text": "A school bus leaves at 7.20 a.m. and arrives 45 minutes later. When does it arrive?", "options": ["7.55 a.m.", "8.05 a.m.", "8.15 a.m.", "7.65 a.m."], "answer": "8.05 a.m.", "difficulty": 3}
      ]},
+    {"id": "parking-lot", "html": "parking-lot/index.html", "grade": "p3", "name": "Farm Car Park", "description": "3D car park: cars have 4 wheels, motorbikes 2. Park 40 vehicles with 116 wheels!", "difficulty": 3, "rules": {"vehicles": 40, "wheels": 116, "warmup": [6, 16], "exploreSecs": 40, "check": true}},
     {"id": "p4-stories", "html": "p4-stories/index.html", "kind": "quiz", "grade": "p4", "name": "P4 Word Problems", "description": "Fractions, decimals and area in stories", "difficulty": 3, "rules": {"hearts": 3},
      "questions": [
       {"text": "Jane spent 2/5 of her $30 on a book. How much did the book cost?", "options": ["$6", "$12", "$15", "$18"], "answer": "$12", "difficulty": 3},

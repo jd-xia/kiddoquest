@@ -1,0 +1,473 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>怎么养一只仓鼠</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=ZCOOL+KuaiLe&family=Noto+Sans+SC:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#FFFDF7; --ink:#2B2620; --muted:#6E655A; --panel:#FFF4D6; --line:#E8DCC0;
+  --night:#1F2A44; --night2:#2E3E63; --hay:#F2C94C; --leaf:#4F8F5D; --nose:#E9849B; --bad:#C9483F;
+  --chip:#FFFFFF;
+  color-scheme: light;
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#16130E; --ink:#F3EBDD; --muted:#B5A993; --panel:#241F17; --line:#3A3226;
+    --leaf:#7CC08A; --bad:#EE7A70; --chip:#2B251B; color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#16130E; --ink:#F3EBDD; --muted:#B5A993; --panel:#241F17; --line:#3A3226;
+  --leaf:#7CC08A; --bad:#EE7A70; --chip:#2B251B; color-scheme:dark;
+}
+*,*::before,*::after{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Noto Sans SC","PingFang SC","Microsoft YaHei",sans-serif;font-size:17px;line-height:1.75}
+h1,h2,h3{font-family:"ZCOOL KuaiLe","Noto Sans SC",sans-serif;font-weight:400;line-height:1.25;margin:0}
+button{font:inherit;cursor:pointer}
+button:focus-visible{outline:3px solid var(--hay);outline-offset:2px}
+.wrap{max-width:960px;margin:0 auto;padding:0 20px}
+
+/* hero */
+.hero{background:var(--night);color:#F7F1E3;padding:56px 0 40px;position:relative;overflow:hidden}
+.hero .wrap{display:grid;grid-template-columns:1.1fr 1fr;gap:24px;align-items:center}
+.hero h1{font-size:clamp(44px,8vw,84px);color:var(--hay)}
+.hero p{max-width:30em;color:#D9D2C2;font-size:18px}
+.stars span{position:absolute;width:3px;height:3px;border-radius:50%;background:#fff;opacity:.6}
+.moon{position:absolute;top:28px;right:8%;width:56px;height:56px;border-radius:50%;background:#F7E7A8;box-shadow:-14px 6px 0 0 var(--night) inset}
+.wheel-spin{transform-origin:150px 150px;animation:spin 2.2s linear infinite}
+.runner{animation:bob .35s ease-in-out infinite alternate}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes bob{to{transform:translateY(-4px)}}
+@media (prefers-reduced-motion: reduce){.wheel-spin,.runner{animation:none}}
+.jump{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}
+.jump a{color:var(--night);background:var(--hay);text-decoration:none;padding:6px 14px;border-radius:999px;font-weight:500;font-size:15px}
+
+section{padding:56px 0;border-bottom:1px dashed var(--line)}
+section h2{font-size:clamp(30px,5vw,42px);margin-bottom:8px}
+.lead{color:var(--muted);max-width:36em;margin:0 0 24px}
+
+/* facts */
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:18px}
+.fact{padding:4px 0 4px 16px;border-left:4px solid var(--hay)}
+.fact b{display:block;font-size:18px}
+.types{margin-top:28px;overflow-x:auto}
+table{border-collapse:collapse;width:100%;min-width:520px;font-size:15px}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line)}
+th{color:var(--muted);font-weight:500}
+
+/* games shared */
+.game{background:var(--panel);border-radius:22px;padding:22px;border:2px solid var(--line)}
+.btn{border:0;border-radius:14px;padding:10px 16px;background:var(--chip);color:var(--ink);border:2px solid var(--line);font-weight:500}
+.btn.primary{background:var(--hay);color:#2B2620;border-color:var(--hay)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.toast{min-height:3.5em;margin-top:14px;padding:12px 14px;border-radius:12px;background:var(--chip);border:1px solid var(--line);font-size:16px}
+.ok{color:var(--leaf);font-weight:700}
+.no{color:var(--bad);font-weight:700}
+
+/* cage */
+.cage-layout{display:grid;grid-template-columns:1fr 1.1fr;gap:20px}
+.items{display:flex;flex-wrap:wrap;gap:8px;align-content:flex-start}
+.item{border:2px solid var(--line);background:var(--chip);color:var(--ink);border-radius:12px;padding:8px 12px;font-size:15px}
+.item[aria-pressed="true"]{border-color:var(--night2);background:var(--hay);color:#2B2620}
+.cage{position:relative;min-height:240px;border-radius:14px;border:3px solid #9AA3B5;
+  background:repeating-linear-gradient(90deg,transparent 0 22px,rgba(154,163,181,.35) 22px 24px),#F6E7C1;
+  display:flex;flex-wrap:wrap;gap:8px;align-content:flex-end;padding:14px;color:#2B2620}
+.cage .placed{font-size:32px;line-height:1;display:flex;flex-direction:column;align-items:center;font-size:12px}
+.cage .placed span{font-size:34px}
+.cage .empty{position:absolute;inset:0;display:grid;place-items:center;color:#8A7A5C;font-size:15px}
+
+/* food */
+.food-card{display:grid;place-items:center;text-align:center;background:var(--chip);border-radius:18px;padding:26px 16px;border:2px solid var(--line)}
+.food-emoji{font-size:72px;line-height:1.1}
+.food-name{font-size:24px;font-family:"ZCOOL KuaiLe",sans-serif;margin-top:6px}
+.choice{display:flex;gap:12px;justify-content:center;margin-top:16px;flex-wrap:wrap}
+.choice .btn{min-width:130px;font-size:18px}
+.score{font-size:15px;color:var(--muted)}
+
+/* sim */
+.sim{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.room{border-radius:18px;min-height:260px;display:grid;place-items:center;position:relative;transition:background .6s;overflow:hidden}
+.room.day{background:#BFE3F2}
+.room.night{background:var(--night)}
+.clock{position:absolute;top:10px;left:12px;background:rgba(255,255,255,.85);color:#2B2620;border-radius:999px;padding:2px 12px;font-size:14px;font-weight:500}
+.zz{position:absolute;top:44px;right:26%;font-family:"ZCOOL KuaiLe";font-size:28px;color:#2B2620;opacity:.7}
+.meters{display:grid;gap:10px}
+.meter label{display:flex;justify-content:space-between;font-size:15px}
+.bar{height:12px;border-radius:999px;background:var(--line);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--leaf);transition:width .4s}
+.bar i.low{background:var(--bad)}
+.actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+
+/* quiz */
+.q{margin-bottom:22px}
+.q h3{font-family:"Noto Sans SC",sans-serif;font-weight:700;font-size:18px;margin-bottom:8px}
+.opts{display:flex;flex-wrap:wrap;gap:8px}
+.opts .btn.right{background:var(--leaf);color:#fff;border-color:var(--leaf)}
+.opts .btn.wrong{background:var(--bad);color:#fff;border-color:var(--bad)}
+.why{font-size:15px;color:var(--muted);margin-top:6px}
+
+ul.rules{padding-left:1.2em;max-width:38em}
+ul.rules li{margin-bottom:8px}
+footer{padding:36px 0 48px;color:var(--muted);font-size:14px}
+
+@media (max-width:720px){
+  .hero .wrap,.cage-layout,.sim{grid-template-columns:1fr}
+  .hero{padding-top:40px}
+}
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="stars" aria-hidden="true"></div>
+  <div class="moon" aria-hidden="true"></div>
+  <div class="wrap">
+    <div>
+      <h1>怎么养一只仓鼠</h1>
+      <p>它白天睡觉，晚上跑步；脸颊能塞下一大口粮食，牙齿一辈子都在长。先认识它，再玩几个小游戏，学会怎么照顾它。</p>
+      <nav class="jump" aria-label="页面目录">
+        <a href="#know">认识仓鼠</a><a href="#cage">布置小窝</a><a href="#food">能不能吃</a><a href="#sim">养一天试试</a><a href="#quiz">小测验</a>
+      </nav>
+    </div>
+    <svg viewBox="0 0 300 300" role="img" aria-label="一只仓鼠在跑轮里奔跑" style="width:100%;max-width:380px;justify-self:center">
+      <rect x="140" y="150" width="20" height="130" rx="6" fill="#8A93A8"/>
+      <rect x="95" y="270" width="110" height="14" rx="7" fill="#8A93A8"/>
+      <g class="wheel-spin">
+        <circle cx="150" cy="150" r="118" fill="none" stroke="#F2C94C" stroke-width="12"/>
+        <circle cx="150" cy="150" r="104" fill="none" stroke="#F2C94C" stroke-width="3" stroke-dasharray="6 10"/>
+        <g stroke="#F2C94C" stroke-width="4" opacity=".55">
+          <line x1="150" y1="34" x2="150" y2="266"/><line x1="34" y1="150" x2="266" y2="150"/>
+          <line x1="68" y1="68" x2="232" y2="232"/><line x1="232" y1="68" x2="68" y2="232"/>
+        </g>
+        <circle cx="150" cy="150" r="14" fill="#F2C94C"/>
+      </g>
+      <g class="runner" transform="translate(95 172) scale(.55)" id="heroHam"></g>
+    </svg>
+  </div>
+</header>
+
+<main>
+<section id="know">
+  <div class="wrap">
+    <h2>先认识它</h2>
+    <p class="lead">仓鼠很小，但它们有自己的脾气和习惯。下面这几点，决定了你后面所有的照顾方式。</p>
+    <div class="facts">
+      <div class="fact"><b>夜猫子</b>傍晚到半夜最活跃，白天大部分时间在睡觉。白天别把它弄醒。</div>
+      <div class="fact"><b>喜欢独居</b>金丝熊长大后必须一只一个笼子，放在一起会打架受伤。</div>
+      <div class="fact"><b>牙齿一直长</b>门牙终生生长，需要磨牙木和硬质食物帮它磨短。</div>
+      <div class="fact"><b>爱囤粮</b>会把吃的塞进颊囊带回窝里藏起来，这是天性，不代表饿。</div>
+      <div class="fact"><b>怕热也怕冷</b>适合 20–26°C，避免阳光直射、空调直吹和暖气旁边。</div>
+      <div class="fact"><b>寿命不长</b>一般 2–3 年。把每一天都照顾好就很棒了。</div>
+    </div>
+    <div class="types">
+      <table>
+        <thead><tr><th>常见品种</th><th>体型</th><th>性格</th><th>适合新手吗</th></tr></thead>
+        <tbody>
+          <tr><td>金丝熊（叙利亚仓鼠）</td><td>最大，约 15 厘米</td><td>温顺，容易亲人</td><td>很适合，但要大笼子</td></tr>
+          <tr><td>三线 / 一线（侏儒仓鼠）</td><td>小，约 8–10 厘米</td><td>活泼，动作快</td><td>适合，抓握要小心</td></tr>
+          <tr><td>公婆鼠（罗伯罗夫斯基）</td><td>最小，约 5 厘米</td><td>胆小，跑得飞快</td><td>更适合观赏</td></tr>
+          <tr><td>老公公（坎贝尔仓鼠）</td><td>小</td><td>个体差异大，有的爱咬</td><td>需要更多耐心</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<section id="cage">
+  <div class="wrap">
+    <h2>游戏一：布置小窝</h2>
+    <p class="lead">点选物品放进笼子，再点“检查小窝”。有的东西看起来可爱，其实对仓鼠有害。</p>
+    <div class="game">
+      <div class="cage-layout">
+        <div>
+          <div class="items" id="items"></div>
+          <div style="display:flex;gap:8px;margin-top:14px;flex-wrap:wrap">
+            <button class="btn primary" id="checkCage">检查小窝</button>
+            <button class="btn" id="resetCage">清空重来</button>
+          </div>
+        </div>
+        <div class="cage" id="cageBox" aria-live="polite"><div class="empty">笼子还是空的</div></div>
+      </div>
+      <div class="toast" id="cageMsg" aria-live="polite">点一个物品看看它是做什么用的。</div>
+    </div>
+  </div>
+</section>
+
+<section id="food">
+  <div class="wrap">
+    <h2>游戏二：这个能不能吃？</h2>
+    <p class="lead">主食是仓鼠专用粮，蔬果和蛋白质只是少量加餐。判断下面的食物能不能给仓鼠吃。</p>
+    <div class="game">
+      <div class="food-card">
+        <div class="food-emoji" id="foodEmoji"></div>
+        <div class="food-name" id="foodName"></div>
+        <div class="score" id="foodScore"></div>
+      </div>
+      <div class="choice">
+        <button class="btn primary" data-ans="yes">能吃</button>
+        <button class="btn" data-ans="no">不能吃</button>
+      </div>
+      <div class="toast" id="foodMsg" aria-live="polite">选一个答案吧。</div>
+      <div style="margin-top:12px;text-align:right"><button class="btn" id="foodNext" disabled>下一个</button></div>
+    </div>
+  </div>
+</section>
+
+<section id="sim">
+  <div class="wrap">
+    <h2>游戏三：养一天试试</h2>
+    <p class="lead">时间会自己往前走，一秒多就是一小时。看着状态条照顾它，记住：白天它在睡觉。</p>
+    <div class="game">
+      <div class="sim">
+        <div class="room night" id="room">
+          <div class="clock" id="clock"></div>
+          <div class="zz" id="zz" hidden>z z Z</div>
+          <svg viewBox="0 0 200 160" width="220" id="simHam" aria-hidden="true"></svg>
+        </div>
+        <div>
+          <div class="meters" id="meters"></div>
+          <div class="actions">
+            <button class="btn" data-act="feed">🌾 喂食</button>
+            <button class="btn" data-act="water">💧 换水</button>
+            <button class="btn" data-act="clean">🧹 清理</button>
+            <button class="btn" data-act="play">🎡 陪它玩</button>
+            <button class="btn" data-act="pet">✋ 摸摸它</button>
+          </div>
+          <div class="actions">
+            <button class="btn" id="pauseSim">暂停</button>
+            <button class="btn" id="restartSim">重新开始</button>
+          </div>
+        </div>
+      </div>
+      <div class="toast" id="simMsg" aria-live="polite">晚上 8 点，它刚醒，正在窝里伸懒腰。</div>
+    </div>
+  </div>
+</section>
+
+<section id="quiz">
+  <div class="wrap">
+    <h2>游戏四：小测验</h2>
+    <p class="lead">学完了吗？答对 6 题，你就是合格的仓鼠主人。</p>
+    <div class="game">
+      <div id="quizBox"></div>
+      <div class="toast" id="quizMsg" aria-live="polite">已答 0 / 6 题</div>
+    </div>
+  </div>
+</section>
+
+<section id="rules" style="border-bottom:0">
+  <div class="wrap">
+    <h2>每天、每周要做的事</h2>
+    <ul class="rules">
+      <li><b>每天：</b>换干净的水，补一点粮，傍晚它醒来后观察精神、食欲和便便。</li>
+      <li><b>每周：</b>只清理脏掉的角落（通常是它固定上厕所的地方），保留一部分旧垫料，让窝里有熟悉的味道。</li>
+      <li><b>每月：</b>检查牙齿和指甲长度，看看磨牙木还够不够用。</li>
+      <li><b>不要：</b>用水给它洗澡、把它放在仓鼠球里滚、让它从高处摔下、把它和其他宠物放一起。</li>
+      <li><b>马上看兽医：</b>屁股湿漉漉（湿尾症）、不吃不喝、眼睛有分泌物、走路歪斜或身上有伤口。</li>
+    </ul>
+  </div>
+</section>
+</main>
+
+<footer><div class="wrap">小提示：新仓鼠到家后的头几天，先别急着抓它，让它熟悉环境和你的气味。</div></footer>
+
+<script>
+/* ---------- hamster drawing ---------- */
+function hamster(o={}){
+  const sleep=o.sleep, mood=o.mood||'ok';
+  const fur='#E8A85C', belly='#FBEBD2', pink='#F4B6C2';
+  const eyes = sleep
+    ? '<path d="M70 90 q8 6 16 0" stroke="#2B2620" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M114 90 q8 6 16 0" stroke="#2B2620" stroke-width="3" fill="none" stroke-linecap="round"/>'
+    : '<circle cx="78" cy="88" r="7" fill="#2B2620"/><circle cx="122" cy="88" r="7" fill="#2B2620"/><circle cx="80" cy="85" r="2.2" fill="#fff"/><circle cx="124" cy="85" r="2.2" fill="#fff"/>';
+  const brows = mood==='angry' ? '<path d="M66 74 L88 80 M134 74 L112 80" stroke="#2B2620" stroke-width="3" stroke-linecap="round"/>' : '';
+  const mouth = mood==='sad'
+    ? '<path d="M92 116 q8 -6 16 0" stroke="#2B2620" stroke-width="2.5" fill="none" stroke-linecap="round"/>'
+    : '<path d="M92 110 q4 5 8 0 q4 5 8 0" stroke="#2B2620" stroke-width="2.5" fill="none" stroke-linecap="round"/>';
+  const cheek = mood==='full' ? 17 : 10;
+  return `
+    <ellipse cx="100" cy="148" rx="62" ry="7" fill="rgba(0,0,0,.15)"/>
+    <circle cx="56" cy="54" r="15" fill="${fur}"/><circle cx="56" cy="54" r="8" fill="${pink}"/>
+    <circle cx="144" cy="54" r="15" fill="${fur}"/><circle cx="144" cy="54" r="8" fill="${pink}"/>
+    <ellipse cx="100" cy="100" rx="72" ry="52" fill="${fur}"/>
+    <ellipse cx="100" cy="116" rx="46" ry="32" fill="${belly}"/>
+    <ellipse cx="${100-34}" cy="106" rx="${cheek}" ry="${cheek*.75}" fill="${pink}" opacity=".7"/>
+    <ellipse cx="${100+34}" cy="106" rx="${cheek}" ry="${cheek*.75}" fill="${pink}" opacity=".7"/>
+    ${eyes}${brows}
+    <ellipse cx="100" cy="102" rx="5" ry="3.5" fill="#E9849B"/>
+    ${mouth}
+    <ellipse cx="80" cy="146" rx="9" ry="5" fill="${pink}"/><ellipse cx="120" cy="146" rx="9" ry="5" fill="${pink}"/>`;
+}
+document.getElementById('heroHam').innerHTML = hamster();
+
+/* stars */
+const stars=document.querySelector('.stars');
+for(let i=0;i<40;i++){const s=document.createElement('span');s.style.left=Math.random()*100+'%';s.style.top=Math.random()*100+'%';stars.appendChild(s)}
+
+/* ---------- game 1: cage ---------- */
+const cageItems=[
+  {e:'🎡',n:'大跑轮（实心）',good:true,tip:'跑轮是必需品。金丝熊要直径约 25 厘米以上，侏儒仓鼠约 20 厘米以上，跑的时候背不能弯。'},
+  {e:'🧻',n:'厚厚的纸棉垫料',good:true,tip:'仓鼠爱挖洞，垫料铺 15 厘米以上最好。纸棉或白杨木屑都很安全。'},
+  {e:'🏠',n:'躲避屋',good:true,tip:'躲避屋让它有安全感，白天可以安心睡觉。'},
+  {e:'💧',n:'水壶',good:true,tip:'随时要有干净的水，每天更换。'},
+  {e:'🪵',n:'磨牙木',good:true,tip:'门牙一直在长，磨牙木帮它把牙磨短。选无漆的果木。'},
+  {e:'🏖️',n:'浴沙盆',good:true,tip:'仓鼠用沙子“洗澡”来清洁毛发。要用专用浴沙，不能用细粉尘。'},
+  {e:'🥣',n:'陶瓷食盆',good:true,tip:'陶瓷盆重，不容易被拱翻，也咬不坏。'},
+  {e:'⚙️',n:'小号铁丝跑轮',good:false,tip:'铁丝缝会卡住小脚导致骨折，太小的跑轮还会让它弓着背跑，伤脊椎。'},
+  {e:'☁️',n:'棉花做的窝',good:false,tip:'普通棉花的长纤维会缠住腿，吃下去还会堵住肠胃。'},
+  {e:'🌲',n:'松木屑',good:false,tip:'松木和杉木含有刺激性的芳香油，会伤害仓鼠的呼吸道。'},
+  {e:'🐹',n:'再来一只仓鼠作伴',good:false,tip:'仓鼠喜欢独居，两只放一起会打架，甚至咬伤对方。'},
+  {e:'🔮',n:'仓鼠球',good:false,tip:'仓鼠球里不通风、看不清路，仓鼠会很紧张，也容易撞伤。'}
+];
+const picked=new Set();
+const itemsEl=document.getElementById('items'), cageBox=document.getElementById('cageBox'), cageMsg=document.getElementById('cageMsg');
+cageItems.forEach((it,i)=>{
+  const b=document.createElement('button');b.className='item';b.setAttribute('aria-pressed','false');
+  b.textContent=it.e+' '+it.n;
+  b.onclick=()=>{
+    if(picked.has(i)){picked.delete(i);b.setAttribute('aria-pressed','false')}
+    else{picked.add(i);b.setAttribute('aria-pressed','true')}
+    cageMsg.textContent=it.n+'：'+it.tip; drawCage();
+  };
+  itemsEl.appendChild(b);
+});
+function drawCage(){
+  if(!picked.size){cageBox.innerHTML='<div class="empty">笼子还是空的</div>';return}
+  cageBox.innerHTML=[...picked].map(i=>`<div class="placed"><span>${cageItems[i].e}</span>${cageItems[i].n.replace(/（.*）/,'')}</div>`).join('');
+}
+document.getElementById('checkCage').onclick=()=>{
+  const bad=[...picked].filter(i=>!cageItems[i].good);
+  const missing=cageItems.filter((it,i)=>it.good&&!picked.has(i));
+  if(bad.length){cageMsg.innerHTML=`<span class="no">还不行。</span>这些要拿出来：${bad.map(i=>cageItems[i].n).join('、')}。点一下它们可以看原因。`}
+  else if(missing.length){cageMsg.innerHTML=`<span class="no">还差一点。</span>你还漏了 ${missing.length} 样必需品，再找找看。`}
+  else{cageMsg.innerHTML='<span class="ok">完美的小窝！</span>东西都对了。另外记得：笼子底面积越大越好，金丝熊建议至少 80×50 厘米。'}
+};
+document.getElementById('resetCage').onclick=()=>{picked.clear();itemsEl.querySelectorAll('.item').forEach(b=>b.setAttribute('aria-pressed','false'));drawCage();cageMsg.textContent='点一个物品看看它是做什么用的。'};
+
+/* ---------- game 2: food ---------- */
+const foods=[
+  {e:'🌾',n:'仓鼠专用粮',ok:true,t:'这是主食，营养最均衡，每天都要有。'},
+  {e:'🥦',n:'西兰花（一小朵）',ok:true,t:'可以吃，洗净沥干，一次一小朵就够。'},
+  {e:'🥚',n:'煮熟的鸡蛋白',ok:true,t:'很好的蛋白质来源，一周一两次，每次指甲盖大小。'},
+  {e:'🍎',n:'苹果（去籽去核）',ok:true,t:'可以吃一小块，但苹果籽含有害物质，一定要去掉。'},
+  {e:'🥕',n:'胡萝卜（一小片）',ok:true,t:'可以，但糖分偏高，偶尔吃一小片。'},
+  {e:'🐛',n:'面包虫',ok:true,t:'仓鼠是杂食动物，面包虫是它爱吃的蛋白质零食。'},
+  {e:'🍫',n:'巧克力',ok:false,t:'巧克力里的可可碱对仓鼠有毒，一点都不能给。'},
+  {e:'🧅',n:'洋葱',ok:false,t:'洋葱会破坏红细胞，导致贫血。'},
+  {e:'🧄',n:'大蒜',ok:false,t:'和洋葱一样有毒，也很刺激肠胃。'},
+  {e:'🍊',n:'橙子、柠檬',ok:false,t:'柑橘类太酸，容易引起腹泻和口腔问题。'},
+  {e:'🍟',n:'薯片',ok:false,t:'人吃的零食又咸又油，仓鼠的小身体负担不了。'},
+  {e:'🫘',n:'生的芸豆',ok:false,t:'生豆子含有毒素，仓鼠吃了会中毒。'}
+];
+let fq=[], fi=0, fscore=0, answered=false;
+const fE=document.getElementById('foodEmoji'), fN=document.getElementById('foodName'), fS=document.getElementById('foodScore'), fM=document.getElementById('foodMsg'), fNext=document.getElementById('foodNext');
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function startFood(){fq=shuffle(foods);fi=0;fscore=0;showFood()}
+function showFood(){
+  answered=false;fNext.disabled=true;
+  const f=fq[fi];fE.textContent=f.e;fN.textContent=f.n;
+  fS.textContent=`第 ${fi+1} / ${fq.length} 题　答对 ${fscore} 题`;
+  fM.textContent='选一个答案吧。';fNext.textContent=fi===fq.length-1?'看成绩':'下一个';
+}
+document.querySelectorAll('[data-ans]').forEach(b=>b.onclick=()=>{
+  if(answered)return;answered=true;
+  const f=fq[fi], right=(b.dataset.ans==='yes')===f.ok;
+  if(right)fscore++;
+  fM.innerHTML=`<span class="${right?'ok':'no'}">${right?'答对了！':'不对哦。'}</span>${f.t}`;
+  fS.textContent=`第 ${fi+1} / ${fq.length} 题　答对 ${fscore} 题`;
+  fNext.disabled=false;fNext.focus();
+});
+fNext.onclick=()=>{
+  if(fi<fq.length-1){fi++;showFood();return}
+  fE.textContent=fscore>=10?'🏆':'📚';fN.textContent=`答对 ${fscore} / ${fq.length}`;
+  fS.textContent='';fM.textContent=fscore>=10?'你已经很懂仓鼠的菜单了。记住：专用粮是主食，其他都是一点点加餐。':'再玩一次，把不能吃的食物记牢。';
+  fNext.textContent='再玩一次';fNext.onclick=()=>{fNext.onclick=nextHandler;startFood()};
+};
+const nextHandler=fNext.onclick;
+startFood();
+
+/* ---------- game 3: sim ---------- */
+const room=document.getElementById('room'), clock=document.getElementById('clock'), zz=document.getElementById('zz'),
+      simHam=document.getElementById('simHam'), meters=document.getElementById('meters'), simMsg=document.getElementById('simMsg'), pauseBtn=document.getElementById('pauseSim');
+const labels={hunger:'饱腹',water:'饮水',clean:'干净',happy:'心情'};
+let S, timer, paused=false, mood=null, moodUntil=0;
+function initSim(){S={hour:20,day:1,hunger:70,water:70,clean:80,happy:60};mood=null;simMsg.textContent='晚上 8 点，它刚醒，正在窝里伸懒腰。';render();}
+const isNight=()=>S.hour>=19||S.hour<7;
+const clamp=v=>Math.max(0,Math.min(100,v));
+function render(){
+  const night=isNight();
+  room.className='room '+(night?'night':'day');
+  clock.textContent=`第 ${S.day} 天 ${String(S.hour).padStart(2,'0')}:00 ${night?'🌙':'☀️'}`;
+  zz.hidden=night;
+  const low=Math.min(S.hunger,S.water,S.clean,S.happy);
+  let m = Date.now()<moodUntil ? mood : (low<20?'sad':'ok');
+  simHam.innerHTML=hamster({sleep:!night && m!=='angry',mood:m});
+  meters.innerHTML=Object.keys(labels).map(k=>`<div class="meter"><label><span>${labels[k]}</span><span>${Math.round(S[k])}</span></label><div class="bar"><i class="${S[k]<30?'low':''}" style="width:${S[k]}%"></i></div></div>`).join('');
+}
+function say(html,m){simMsg.innerHTML=html;if(m){mood=m;moodUntil=Date.now()+2500}render()}
+function tick(){
+  if(paused)return;
+  const n=isNight();
+  S.hunger=clamp(S.hunger-(n?3:1));S.water=clamp(S.water-(n?3:1));S.clean=clamp(S.clean-1.2);S.happy=clamp(S.happy-(n?1.5:.3));
+  S.hour++;if(S.hour===24){S.hour=0;S.day++}
+  if(S.hour===7)say('天亮了，它钻进躲避屋睡觉去了。白天让它安静休息。');
+  if(S.hour===19)say('天黑了，它醒了！现在是喂食、陪玩的好时候。');
+  const low=Object.keys(labels).find(k=>S[k]<15);
+  if(low&&S.hour%3===0)say(`<span class="no">注意！</span>${labels[low]}太低了，快照顾一下它。`);
+  render();
+}
+const acts={
+  feed(){ if(S.hunger>85){S.clean=clamp(S.clean-10);say('粮还很多，它把多的全塞进颊囊带回窝里囤起来了。每天补适量就好，囤太多容易发霉。','full')}
+          else{S.hunger=clamp(S.hunger+30);say('<span class="ok">它鼓着腮帮子吃得很开心。</span>','full')} },
+  water(){ S.water=100;say('<span class="ok">换上了干净的水。</span>每天都要换一次。') },
+  clean(){ if(S.clean>70){S.happy=clamp(S.happy-8);say('现在还挺干净，频繁大扫除会把它熟悉的味道弄没，让它很不安。','sad')}
+           else{S.clean=100;say('<span class="ok">清理了脏的角落，</span>还留了一点旧垫料，它很安心。')} },
+  play(){ if(!isNight()){S.happy=clamp(S.happy-15);say('<span class="no">它正在睡觉！</span>白天被吵醒会很烦躁。等天黑再玩吧。','angry')}
+          else{S.happy=clamp(S.happy+20);S.hunger=clamp(S.hunger-5);say('<span class="ok">它在跑轮上跑得飞快！</span>野生仓鼠一晚上能跑好几公里。')} },
+  pet(){ if(!isNight()){S.happy=clamp(S.happy-10);say('<span class="no">嗷！被咬了一口。</span>睡着时被抓会吓坏它。','angry')}
+         else if(S.happy>55){S.happy=clamp(S.happy+10);say('<span class="ok">它爬到你手心里了，</span>还闻了闻你的手指。')}
+         else{say('它还不太信任你，躲开了。试试先陪它玩，或者用手心托一点零食让它自己过来。','sad')} }
+};
+document.querySelectorAll('[data-act]').forEach(b=>b.onclick=()=>acts[b.dataset.act]());
+pauseBtn.onclick=()=>{paused=!paused;pauseBtn.textContent=paused?'继续':'暂停'};
+document.getElementById('restartSim').onclick=()=>{paused=false;pauseBtn.textContent='暂停';initSim()};
+initSim();timer=setInterval(tick,1400);
+
+/* ---------- game 4: quiz ---------- */
+const quiz=[
+  {q:'仓鼠一天中什么时候最活跃？',o:['早上','中午','傍晚和夜里'],a:2,w:'仓鼠是夜行性动物，白天睡觉，晚上出来活动。'},
+  {q:'两只成年金丝熊可以住在同一个笼子里吗？',o:['可以，更热闹','不可以，会打架','只要笼子够大就行'],a:1,w:'金丝熊有很强的领地意识，成年后必须分开养。'},
+  {q:'仓鼠身上脏了，应该怎么办？',o:['用温水洗澡','给它一盆浴沙','用宠物沐浴露'],a:1,w:'用水洗澡容易让它着凉生病，浴沙才是它自己的清洁方式。'},
+  {q:'为什么笼子里要放磨牙木？',o:['当装饰','门牙一直在长','给它当床'],a:1,w:'仓鼠的门牙终生生长，不磨的话会长得太长，没法吃东西。'},
+  {q:'下面哪种垫料不适合仓鼠？',o:['纸棉','白杨木屑','松木屑'],a:2,w:'松木屑的芳香油会刺激仓鼠的呼吸道。'},
+  {q:'仓鼠的寿命大约是多久？',o:['半年','2–3 年','10 年'],a:1,w:'仓鼠一般能活 2–3 年，照顾得好可以更健康长寿。'}
+];
+const qb=document.getElementById('quizBox'), qm=document.getElementById('quizMsg');
+let qDone=0,qRight=0;
+quiz.forEach((it,qi)=>{
+  const d=document.createElement('div');d.className='q';
+  d.innerHTML=`<h3>${qi+1}. ${it.q}</h3><div class="opts"></div><div class="why" hidden></div>`;
+  const opts=d.querySelector('.opts'), why=d.querySelector('.why');
+  it.o.forEach((t,oi)=>{
+    const b=document.createElement('button');b.className='btn';b.textContent=t;
+    b.onclick=()=>{
+      if(d.dataset.done)return;d.dataset.done=1;qDone++;
+      const ok=oi===it.a;if(ok)qRight++;
+      b.classList.add(ok?'right':'wrong');opts.children[it.a].classList.add('right');
+      why.hidden=false;why.textContent=(ok?'答对了。':'正确答案已标出。')+it.w;
+      qm.innerHTML=qDone<quiz.length?`已答 ${qDone} / ${quiz.length} 题`:
+        (qRight===quiz.length?'<span class="ok">全对！你是合格的仓鼠主人了 🐹</span>':`答对 ${qRight} / ${quiz.length} 题。往上翻看看漏掉的知识点吧。`);
+    };
+    opts.appendChild(b);
+  });
+  qb.appendChild(d);
+});
+</script>
+</body>
+</html>

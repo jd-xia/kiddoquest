@@ -1065,9 +1065,24 @@ function handleVoiceResults(alternatives){
   if (!voiceChars.some(v => v.char === hit.char)) voiceChars.push({ char: hit.char, py: hit.py });
   if (mode !== 'practice') tabPractice.click();
   rebuildFromVoice(hit.char);
-  speakChar(hit.word ? `${hit.word}的${hit.char}` : hit.char);
-  return true;
+  // spoken after the mic closes (see startListening onend)
+  return hit.word ? `${hit.word}的${hit.char}` : hit.char;
 }
+
+// Browsers only allow speechSynthesis after a user gesture. The recognition
+// result is not a gesture, so prime TTS with a silent utterance on the 说字 click.
+let speechUnlocked = false;
+function unlockSpeech(){
+  if (speechUnlocked || !('speechSynthesis' in window)) return;
+  try {
+    const u = new SpeechSynthesisUtterance(' ');
+    u.volume = 0;
+    u.lang = 'zh-CN';
+    speechSynthesis.speak(u);
+    speechUnlocked = true;
+  } catch (e) {}
+}
+document.getElementById('btnSpeak').addEventListener('click', () => { speechUnlocked = true; });
 
 // Voice mode stays ON until the button is clicked again:
 // listen -> got a char -> practice it -> char finished (markDone) -> listen again.
@@ -1076,13 +1091,21 @@ let voiceBusy = false;     // a recognized char is being practiced
 let listenTimer = null;
 let voiceFailCount = 0;
 
+// Label reflects the user-facing state, not each internal mic restart:
+// waiting for a char = 在听 (steady), practicing a char = 语音开.
 function updateVoiceBtn(){
-  btnVoice.classList.toggle('listening', voiceOn && listening);
+  const waiting = voiceOn && !voiceBusy;
+  btnVoice.classList.toggle('listening', waiting);
   btnVoice.classList.toggle('on', voiceOn);
   if (!voiceOn) btnVoice.textContent = '🎤 说字';
-  else if (listening) btnVoice.textContent = '👂 在听…';
+  else if (waiting) btnVoice.textContent = '👂 在听…';
   else btnVoice.textContent = '🎤 语音开';
 }
+function setVoiceBusy(b){
+  voiceBusy = b;
+  updateVoiceBtn();
+}
+let quickEnds = 0; // sessions that ended almost immediately (for backoff)
 function setListening(on){
   listening = on;
   updateVoiceBtn();
@@ -1107,20 +1130,31 @@ function startListening(){
   const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
   if (!SR) return;
   let gotResult = false;
-  recognizer = new SR();
-  recognizer.lang = 'zh-CN';
-  recognizer.interimResults = false;
-  recognizer.continuous = false;
-  recognizer.maxAlternatives = 5;
-  recognizer.onresult = (e) => {
-    const res = e.results[0];
+  const startedAt = Date.now();
+  const rec = new SR();
+  recognizer = rec;
+  rec.lang = 'zh-CN';
+  rec.interimResults = false;
+  rec.continuous = false; // single phrase: final result arrives right after you stop talking
+  rec.maxAlternatives = 5;
+  rec.onresult = (e) => {
+    if (voiceBusy) return;
+    const res = e.results[e.resultIndex || 0] || e.results[0];
+    if (!res) return;
     const alts = [];
     for (let i = 0; i < res.length; i++) alts.push(res[i].transcript);
     gotResult = true;
     voiceFailCount = 0;
-    if (handleVoiceResults(alts)) voiceBusy = true; // wait until this char is done
+    // handleVoiceResults already rebuilds the passage and starts the stroke animation
+    const said = handleVoiceResults(alts);
+    if (said) {
+      setVoiceBusy(true);
+      // cut the mic at once (abort doesn't wait to finalize) and read it right now
+      try { rec.abort(); } catch (err) {}
+      speakChar(said);
+    }
   };
-  recognizer.onerror = (e) => {
+  rec.onerror = (e) => {
     if (e.error === 'not-allowed' || e.error === 'service-not-allowed' || e.error === 'audio-capture') {
       charHintEl.textContent = '请允许使用麦克风';
       stopVoice();
@@ -1128,7 +1162,7 @@ function startListening(){
     }
     if (e.error !== 'no-speech' && e.error !== 'aborted') voiceFailCount++;
   };
-  recognizer.onend = () => {
+  rec.onend = () => {
     setListening(false);
     if (!voiceOn || voiceBusy) return;
     if (voiceFailCount >= 5) {
@@ -1136,13 +1170,17 @@ function startListening(){
       stopVoice();
       return;
     }
-    // nothing usable heard: keep listening
-    scheduleListen(gotResult ? 600 : 250);
+    // nothing usable heard: keep listening, backing off if sessions die instantly
+    if (!gotResult && Date.now() - startedAt < 1500) quickEnds++;
+    else quickEnds = 0;
+    const delay = quickEnds ? Math.min(250 * Math.pow(2, quickEnds), 2000) : 150;
+    scheduleListen(delay);
   };
   try {
-    recognizer.start();
+    rec.start();
     setListening(true);
-    charHintEl.textContent = '👂 请说一个字，比如「我」或「我们的我」';
+    // hint is set once by showVoiceSlot; don't rewrite it on every silent restart
+    // (that would also wipe a "没听清…" message)
   } catch (e) {
     setListening(false);
     scheduleListen(800);
@@ -1194,7 +1232,7 @@ function onCharFinishedForVoice(){
   if (voiceActive && item) {
     voiceChars.forEach(v => { if (v.char === item.char) v.done = true; });
   }
-  voiceBusy = false;
+  setVoiceBusy(false);
   showVoiceSlot();
   scheduleListen(900);
 }
@@ -1211,9 +1249,12 @@ btnVoice.addEventListener('click', () => {
     return;
   }
   voiceOn = true;
-  voiceBusy = false;
+  setVoiceBusy(false);
   voiceFailCount = 0;
-  if ('speechSynthesis' in window) speechSynthesis.cancel();
+  quickEnds = 0;
+  if ('speechSynthesis' in window) { speechSynthesis.cancel(); pickChineseVoice(); }
+  speechUnlocked = false; // re-prime on every turn-on (cheap, and some browsers re-lock)
+  unlockSpeech();
   if (mode !== 'practice') tabPractice.click();
   if (!voiceActive) {
     // start a fresh voice list: empty passage with just the waiting slot
